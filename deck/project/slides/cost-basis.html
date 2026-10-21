@@ -1,0 +1,24 @@
+<section id="cost-basis" data-transition="fade" style="background:#F6F7F3;color:#13233A;font-family:'Noto Sans JP', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:24px">
+<h2 style="font-size:56px;font-weight:700;line-height:1.2">算出根拠と前提(料金は 2026 年 10 月時点の定価)</h2>
+<div style="display:flex;gap:24px">
+<div style="flex:1;background:#13233A;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:14px">
+<p style="font-size:28px;font-weight:700;color:#E8A26A">計算式</p>
+<p style="font-size:24px;line-height:1.5;color:#DCE6EC;font-family:'JetBrains Mono', 'Courier New', monospace">ALB: 0.0243 × 730 = 17.74<br>LCU: 0.008 × 730 × 1 = 5.84 → 23.58</p>
+<p style="font-size:24px;line-height:1.5;color:#DCE6EC;font-family:'JetBrains Mono', 'Courier New', monospace">Resolver endpoint: 0.125 × 730 × 2 ENI = 182.50<br>(inbound + outbound なら 365.00)</p>
+<p style="font-size:24px;line-height:1.5;color:#DCE6EC;font-family:'JetBrains Mono', 'Courier New', monospace">Flow Logs: 20 GB × 0.76 = 15.20<br>保存: 20 GB × 0.033 = 0.66 → 15.86<br>(S3 配信なら 0.38/GB)</p>
+<p style="font-size:24px;line-height:1.5;color:#DCE6EC;font-family:'JetBrains Mono', 'Courier New', monospace">Reachability Analyzer: 0.10 × 10 回 = 1.00</p>
+<p style="font-size:24px;line-height:1.5;color:#DCE6EC;font-family:'JetBrains Mono', 'Courier New', monospace">参考 TGW: 0.07 × 730 = 51.10 / attachment<br>データ処理 0.02/GB(既存構成のままなら追加なし)</p>
+<p style="font-size:24px;line-height:1.5;color:#DCE6EC;font-family:'JetBrains Mono', 'Courier New', monospace">参考 DX 転送: 東京 → 日本 0.041/GB<br>iPad 分 100 GB なら 4.10</p>
+</div>
+<div style="flex:1;background:#FCFCFA;border:1px solid #D6DAD3;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:14px">
+<p style="font-size:28px;font-weight:700">前提と注記</p>
+<ul style="font-size:24px;line-height:1.5;color:#44505F">
+<li>単価は AWS Price List API の ap-northeast-1 ファイル(ELB 2026-09-11、VPC 2026-10-16、Route 53 2026-09-11、ACM / Private CA 2026-10-20、CloudWatch 2026-10-07 発行)と各料金ページで確認。料金ページ本文は US East の例示値しか出ないため、Price List で東京価格を裏取りした</li>
+<li>USD 税抜。為替換算と消費税は別途。導入時に AWS Pricing Calculator(東京)で最終確認する</li>
+<li>LCU は社内数十台規模を想定して 1 と仮定。ALB 導入後に ConsumedLCUs を 1 週間観測して補正する</li>
+<li>採用しない案の単価(参考): AWS Private CA $400/月(短期証明書モード $50)+ MDM で CA 配布、AWS Client VPN $0.15/時(約 $109.50/サブネット/月)+ $0.05/接続時間 + 公開 IPv4 $0.005/時、AWS Network Firewall $0.395/endpoint-時 + $0.065/GB</li>
+</ul>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between"><p style="font-size:24px;color:#5C6675">iPad(GlobalProtect)→ AWS Web アプリ接続 調査報告</p><p style="font-size:24px;color:#5C6675">18</p></div>
+</section>

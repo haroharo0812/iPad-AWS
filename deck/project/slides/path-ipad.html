@@ -1,0 +1,48 @@
+<section id="path-ipad" data-transition="fade" style="background:#F6F7F3;color:#13233A;font-family:'Noto Sans JP', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:24px">
+<h2 style="font-size:56px;font-weight:700;line-height:1.2">そもそも論②: iPad はどこが違うか ― 通過する 5 つの関門</h2>
+<!-- host 1664x300. boxes top 16 h 136 w 200: lefts 0,244,488,732,976,1220,1464. connectors y 84. markers top 176 (40x40) centers 100,588,832,1320,1564 -->
+<div style="position:relative;width:1664px;height:300px">
+<div style="position:absolute;left:0;top:16px;width:200px;height:136px;background:#FCFCFA;border:2px solid #1E6E8C;border-radius:12px;padding:6px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px"><p style="font-size:24px;font-weight:700;text-align:center;line-height:1.3">iPad / Safari</p><p style="font-size:24px;text-align:center;line-height:1.3;color:#44505F">送信元: VPN プール IP</p></div>
+<div style="position:absolute;left:244px;top:16px;width:200px;height:136px;background:#FCFCFA;border:2px solid #5C6675;border-radius:12px;padding:6px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px"><p style="font-size:24px;font-weight:700;text-align:center;line-height:1.3">Wi-Fi / LTE</p><p style="font-size:24px;text-align:center;line-height:1.3;color:#44505F">インターネット経由</p></div>
+<div style="position:absolute;left:488px;top:16px;width:200px;height:136px;background:#FCFCFA;border:2px solid #1E6E8C;border-radius:12px;padding:6px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px"><p style="font-size:24px;font-weight:700;text-align:center;line-height:1.3">GP ゲートウェイ</p><p style="font-size:24px;text-align:center;line-height:1.3;color:#44505F">Palo Alto FW</p></div>
+<div style="position:absolute;left:732px;top:16px;width:200px;height:136px;background:#FCFCFA;border:2px solid #1E6E8C;border-radius:12px;padding:6px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px"><p style="font-size:24px;font-weight:700;text-align:center;line-height:1.3">社内網</p><p style="font-size:24px;text-align:center;line-height:1.3;color:#44505F">FW → DX ルータ</p></div>
+<div style="position:absolute;left:976px;top:16px;width:200px;height:136px;background:#FCFCFA;border:2px solid #1E6E8C;border-radius:12px;padding:6px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px"><p style="font-size:24px;font-weight:700;text-align:center;line-height:1.3">Direct Connect</p><p style="font-size:24px;text-align:center;line-height:1.3;color:#44505F">Equinix 東京</p></div>
+<div style="position:absolute;left:1220px;top:16px;width:200px;height:136px;background:#FCFCFA;border:2px solid #D9731A;border-radius:12px;padding:6px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px"><p style="font-size:24px;font-weight:700;text-align:center;line-height:1.3">DXGW / TGW</p><p style="font-size:24px;text-align:center;line-height:1.3;color:#44505F">ルートテーブル</p></div>
+<div style="position:absolute;left:1464px;top:16px;width:200px;height:136px;background:#FCFCFA;border:2px solid #D9731A;border-radius:12px;padding:6px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px"><p style="font-size:24px;font-weight:700;text-align:center;line-height:1.3">アプリ VPC</p><p style="font-size:24px;text-align:center;line-height:1.3;color:#44505F">EC2 ・ SG</p></div>
+<x-connector x1="200" y1="84" x2="244" y2="84" head="both" style="color:#1E6E8C;border-width:3px"></x-connector>
+<x-connector x1="444" y1="84" x2="488" y2="84" head="both" style="color:#1E6E8C;border-width:3px"></x-connector>
+<x-connector x1="688" y1="84" x2="732" y2="84" head="both" style="color:#1E6E8C;border-width:3px"></x-connector>
+<x-connector x1="932" y1="84" x2="976" y2="84" head="both" style="color:#1E6E8C;border-width:3px"></x-connector>
+<x-connector x1="1176" y1="84" x2="1220" y2="84" head="both" style="color:#D9731A;border-width:3px"></x-connector>
+<x-connector x1="1420" y1="84" x2="1464" y2="84" head="both" style="color:#D9731A;border-width:3px"></x-connector>
+<div style="position:absolute;left:80px;top:176px;width:40px;height:40px;background:#13233A;border-radius:50%;display:flex;align-items:center;justify-content:center"><p style="font-size:24px;font-weight:700;color:#F6F7F3;line-height:1">1</p></div>
+<div style="position:absolute;left:568px;top:176px;width:40px;height:40px;background:#13233A;border-radius:50%;display:flex;align-items:center;justify-content:center"><p style="font-size:24px;font-weight:700;color:#F6F7F3;line-height:1">2</p></div>
+<div style="position:absolute;left:812px;top:176px;width:40px;height:40px;background:#13233A;border-radius:50%;display:flex;align-items:center;justify-content:center"><p style="font-size:24px;font-weight:700;color:#F6F7F3;line-height:1">3</p></div>
+<div style="position:absolute;left:1300px;top:176px;width:40px;height:40px;background:#13233A;border-radius:50%;display:flex;align-items:center;justify-content:center"><p style="font-size:24px;font-weight:700;color:#F6F7F3;line-height:1">4</p></div>
+<div style="position:absolute;left:1544px;top:176px;width:40px;height:40px;background:#13233A;border-radius:50%;display:flex;align-items:center;justify-content:center"><p style="font-size:24px;font-weight:700;color:#F6F7F3;line-height:1">5</p></div>
+<p style="position:absolute;left:732px;top:236px;width:932px;font-size:24px;line-height:1.3;text-align:center;color:#44505F;border-top:2px dashed #5C6675;padding:8px 0 0 0">ここから先は社内 PC と同じ区間。差分は「送信元が VPN プール IP」であること</p>
+</div>
+<div style="display:flex;gap:20px">
+<div style="flex:1;background:#FCFCFA;border:1px solid #D6DAD3;border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:24px;font-weight:700;color:#1E6E8C">1 ・ iPad / MDM</p>
+<p style="font-size:24px;line-height:1.5;color:#44505F">VPN プロファイルが Per-App VPN なら、Safari は Safari Domains に一致する宛先だけトンネルを使う。IP 直打ちは対象外</p>
+</div>
+<div style="flex:1;background:#FCFCFA;border:1px solid #D6DAD3;border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:24px;font-weight:700;color:#1E6E8C">2 ・ GlobalProtect 設定</p>
+<p style="font-size:24px;line-height:1.5;color:#44505F">iOS は IP の Access Route だけで経路が決まる。Include に VPC CIDR が無いと AWS 宛はトンネルに乗らない(OS 別設定に注意)</p>
+</div>
+<div style="flex:1;background:#FCFCFA;border:1px solid #D6DAD3;border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:24px;font-weight:700;color:#1E6E8C">3 ・ 社内 FW / ルータ</p>
+<p style="font-size:24px;line-height:1.5;color:#44505F">VPN ゾーン→DX ゾーンのセキュリティポリシー。VPN プール CIDR を BGP で AWS へ広告(または社内 IP へ source NAT)</p>
+</div>
+<div style="flex:1;background:#FCFCFA;border:1px solid #D6DAD3;border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:24px;font-weight:700;color:#B85C0E">4 ・ TGW ルートテーブル</p>
+<p style="font-size:24px;line-height:1.5;color:#44505F">アプリ VPC 側のテーブルに VPN プール CIDR への戻り経路(DXGW attachment から propagate)があるか</p>
+</div>
+<div style="flex:1;background:#FCFCFA;border:1px solid #D6DAD3;border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:24px;font-weight:700;color:#B85C0E">5 ・ アプリ VPC</p>
+<p style="font-size:24px;line-height:1.5;color:#44505F">サブネット RT に プール CIDR → TGW、SG の送信元に プール CIDR。社内 LAN だけの許可では iPad は届かない</p>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between"><p style="font-size:24px;color:#5C6675">iPad(GlobalProtect)→ AWS Web アプリ接続 調査報告</p><p style="font-size:24px;color:#5C6675">5</p></div>
+</section>

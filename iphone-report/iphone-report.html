@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>iPad→AWS Webアプリ接続 調査報告(iPhone 閲覧用)</title>
+<style>
+@page { size: 420pt 910pt; margin: 26pt 0 30pt 0; @bottom-right { content: counter(page) " / " counter(pages); font-family: "Meiryo", sans-serif; font-size: 9.5pt; color: #5C6675; padding-right: 18pt; } }
+* { box-sizing: border-box; }
+html { background: #F6F7F3; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Meiryo", "Yu Gothic UI", "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif; font-size: 15pt; line-height: 1.6; color: #13233A; background: #F6F7F3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+p { margin: 0 0 6pt 0; }
+ul { margin: 4pt 0 6pt 0; padding-left: 18pt; }
+li { margin: 0 0 4pt 0; }
+b { font-weight: 700; }
+.page { padding: 0 20pt; break-before: page; }
+.page.first { break-before: auto; }
+.page.cont { break-before: auto; padding-top: 18pt; }
+.keep { break-inside: avoid; }
+a { color: inherit; text-decoration: none; }
+h2 { break-after: avoid; page-break-after: avoid; }
+header.sec { break-inside: avoid; break-after: avoid; page-break-after: avoid; }
+.cover { background: #13233A; color: #F6F7F3; min-height: 836pt; padding: 48pt 24pt 40pt; display: flex; flex-direction: column; justify-content: space-between; border-radius: 0; }
+.cover .eyebrow { color: #E8A26A; font-size: 13pt; letter-spacing: 2pt; font-weight: 700; }
+.cover h1 { font-size: 30pt; line-height: 1.35; margin: 14pt 0 16pt; font-weight: 700; }
+.cover .lead { color: #BFD0DC; font-size: 15pt; line-height: 1.7; }
+.cover .meta { color: #8FA3B4; font-size: 12.5pt; line-height: 1.6; }
+header.sec { margin: 0 0 10pt 0; border-bottom: 2pt solid #13233A; padding-bottom: 6pt; }
+header.sec .kicker { font-size: 12pt; color: #1E6E8C; font-weight: 700; letter-spacing: 1pt; }
+header.sec h1 { font-size: 21pt; line-height: 1.35; margin: 2pt 0 0 0; font-weight: 700; }
+h2 { font-size: 16.5pt; margin: 14pt 0 6pt 0; font-weight: 700; color: #13233A; }
+h3 { font-size: 15pt; margin: 8pt 0 4pt 0; font-weight: 700; }
+.card { background: #FCFCFA; border: 1pt solid #D6DAD3; border-radius: 10pt; padding: 11pt 13pt; margin: 9pt 0; break-inside: avoid; }
+.card .t { font-weight: 700; font-size: 15.5pt; margin-bottom: 4pt; }
+.card .t.teal { color: #1E6E8C; }
+.card .t.orange { color: #B85C0E; }
+.card .t.red { color: #B4432F; }
+.card .t.gray { color: #44505F; }
+.card p, .card li { color: #44505F; }
+.card.dark { background: #13233A; border-color: #13233A; color: #F6F7F3; }
+.card.dark .t { color: #E8A26A; }
+.card.dark p, .card.dark li { color: #DCE6EC; }
+.card.teal { background: #E6F0F4; border-color: #1E6E8C; }
+.card.orange { background: #FBECDD; border-color: #D9731A; }
+.card.gray { background: #ECEEE9; border-color: #5C6675; }
+.k { color: #5C6675; font-size: 13pt; font-weight: 700; }
+.kv { margin: 0 0 4pt 0; }
+.kv .k { display: block; }
+.num { display: inline-block; min-width: 21pt; height: 21pt; border-radius: 50%; background: #13233A; color: #F6F7F3; font-size: 12pt; line-height: 21pt; text-align: center; margin-right: 6pt; font-weight: 700; vertical-align: middle; }
+.flow { margin: 8pt 0; }
+.box { border: 2pt solid #1E6E8C; background: #FCFCFA; border-radius: 8pt; padding: 7pt 10pt; text-align: center; break-inside: avoid; }
+.box .bt { font-weight: 700; }
+.box .bs { color: #44505F; font-size: 13.5pt; line-height: 1.5; }
+.box.aws { border-color: #D9731A; }
+.box.gray { border-color: #5C6675; }
+.box.dark { background: #13233A; border-color: #13233A; color: #F6F7F3; }
+.box.dark .bs { color: #DCE6EC; }
+.box.dashed { border-style: dashed; border-color: #5C6675; }
+.box.tint-orange { background: #FBECDD; }
+.box.tint-teal { background: #E6F0F4; }
+.arrow { text-align: center; font-size: 18pt; line-height: 1.1; color: #5C6675; margin: 1pt 0; }
+.arrow.aws { color: #D9731A; }
+.arrow.teal { color: #1E6E8C; }
+.lane { border-radius: 10pt; padding: 10pt 10pt 6pt; margin: 8pt 0; break-inside: avoid; }
+.lane.corp { background: #E6F0F4; }
+.lane.aws { background: #FBECDD; }
+.lane .lt { font-weight: 700; font-size: 13.5pt; margin-bottom: 6pt; }
+.lane.corp .lt { color: #1E6E8C; }
+.lane.aws .lt { color: #B85C0E; }
+.code { font-family: Consolas, "Courier New", monospace; font-size: 12.5pt; background: #13233A; color: #DCE6EC; padding: 8pt 10pt; border-radius: 6pt; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; margin: 6pt 0; line-height: 1.5; }
+.mono { font-family: Consolas, "Courier New", monospace; font-size: 13pt; word-break: normal; overflow-wrap: anywhere; }
+.url { font-family: Consolas, "Courier New", monospace; font-size: 12pt; color: #1E6E8C; word-break: break-all; line-height: 1.45; }
+.ref { margin: 0 0 10pt 0; break-inside: avoid; }
+.ref .rt { font-weight: 700; font-size: 14pt; line-height: 1.45; }
+.note { font-size: 13.5pt; color: #44505F; background: #ECEEE9; border-radius: 8pt; padding: 8pt 11pt; margin: 8pt 0; break-inside: avoid; }
+.big { font-size: 24pt; font-weight: 700; line-height: 1.2; }
+.toc { font-size: 13pt; line-height: 1.4; padding-left: 22pt; margin-top: 4pt; }
+.toc li { margin: 0 0 1.5pt 0; }
+.small { font-size: 13pt; color: #5C6675; }
+.branch { border-left: 4pt solid #5C6675; padding-left: 10pt; margin: 8pt 0 8pt 4pt; break-inside: avoid; }
+.branch.teal { border-left-color: #1E6E8C; }
+.branch.orange { border-left-color: #D9731A; }
+.branch .bh { font-weight: 700; }
+.step { background: #13233A; color: #F6F7F3; border-radius: 8pt; padding: 8pt 11pt; margin: 10pt 0 6pt; break-inside: avoid; }
+.step .bs { color: #DCE6EC; font-size: 13.5pt; }
+.step .mono { color: #E8A26A; }
+.sum { display: flex; gap: 6pt; margin: 8pt 0; }
+.sum .c { flex: 1; border-radius: 8pt; padding: 8pt; break-inside: avoid; }
+.sum .c .l { font-size: 12pt; font-weight: 700; }
+.sum .c .v { font-size: 17pt; font-weight: 700; line-height: 1.3; }
+.sum .c .s { font-size: 11.5pt; color: #44505F; }
+</style>
+</head>
+<body>
+
+<!-- 1. 表紙 -->
+<div class="page first" id="sec-01">
+<div class="cover">
+<div>
+<div class="eyebrow">調査報告 ・ 2026 年 10 月 21 日</div>
+<h1>社用 iPad から AWS 上の Web アプリに Safari で接続できない事象の調査</h1>
+<p class="lead">GlobalProtect → 社内網 → Direct Connect(Equinix)→ Transit Gateway → EC2 の経路について、要因の所在(GlobalProtect 側 / AWS 側 / 端末側)と最短の確定手順、追加費用を整理する。</p>
+</div>
+<div class="meta">
+<p>対象: iPad Air 13 / Safari ・ 構成: AWS Direct Connect + Transit Gateway ・ 料金: 東京リージョン(ap-northeast-1)、USD 税抜</p>
+<p>本 PDF はスマートフォン(iPhone)の縦画面で読めるように、スライド 25 枚の内容を 1 ページ 1 トピックに再構成したもの。内容は割愛していない。</p>
+</div>
+</div>
+</div>
+
+<!-- 目次 -->
+<div class="page">
+<header class="sec"><div class="kicker">目次</div><h1>構成(スライド番号 = 本書の章番号)</h1></header>
+<p class="small">凡例: 青 = 社内網 / GlobalProtect 側、橙 = AWS 側、黒 = 手順・コマンド。目次の項目をタップすると該当ページへ移動できる(PDF のしおりにも同じ構成を収録)。</p>
+<ol class="toc">
+<li><a href="#sec-01">表紙</a></li>
+<li><a href="#sec-02">結論: 差分は「送信元が VPN プール IP」と「iPad 向け設定」だけ</a></li>
+<li><a href="#sec-03">事象と構成: 確認済みの事実と、未確認のまま残っている点</a></li>
+<li><a href="#sec-04">そもそも論①: 社内 PC は何を通って AWS に届いているか</a></li>
+<li><a href="#sec-05">そもそも論②: iPad はどこが違うか ― 通過する 5 つの関門</a></li>
+<li><a href="#sec-06">接続が成立する 3 つの条件と、崩れたときの見え方</a></li>
+<li><a href="#sec-07">Safari の文言で、失敗した層を見分ける</a></li>
+<li><a href="#sec-08">15 分で要因の所在を確定する切り分けフロー</a></li>
+<li><a href="#sec-09">名前解決の経路と、iPad だけ失敗する落とし穴</a></li>
+<li><a href="#sec-10">復路(EC2 → iPad)が通るための 5 つの関門</a></li>
+<li><a href="#sec-11">要因ランキング: 1〜4 は同率、費用は ALB 化以外 $0</a></li>
+<li><a href="#sec-12">GlobalProtect / 社内 FW 側: 確認と設定の箇所</a></li>
+<li><a href="#sec-13">AWS 側: 確認と設定の箇所</a></li>
+<li><a href="#sec-14">iPad / MDM 側: VPN プロファイルの種別と Safari Domains</a></li>
+<li><a href="#sec-15">ACM の役割: 「別アプリが iPad から開ける」構成の推定と注意点</a></li>
+<li><a href="#sec-16">推奨構成(案): 設定修正で到達させ、HTTPS は ALB + ACM で揃える</a></li>
+<li><a href="#sec-17">追加リソースの月額試算(東京リージョン)</a></li>
+<li><a href="#sec-18">算出根拠と前提</a></li>
+<li><a href="#sec-19">次のアクション(担当別)</a></li>
+<li><a href="#sec-20">参考 URL(1/6): GlobalProtect の経路・DNS・ゾーン</a></li>
+<li><a href="#sec-21">参考 URL(2/6): GlobalProtect の CLI・IP Pool・MDM 配布</a></li>
+<li><a href="#sec-22">参考 URL(3/6): HIP・Apple / MDM の VPN 仕様・Direct Connect</a></li>
+<li><a href="#sec-23">参考 URL(4/6): VPC ルーティング・SG / NACL・診断ツール</a></li>
+<li><a href="#sec-24">参考 URL(5/6): DNS(Route 53 / AD)・Apple の証明書と Safari</a></li>
+<li><a href="#sec-25">参考 URL(6/6): ACM・料金ページ・Price List・Safari 文言</a></li>
+</ol>
+</div>
+
+<!-- 2. 結論 -->
+<div class="page" id="sec-02">
+<header class="sec"><div class="kicker">02 / 25 ・ 結論</div><h1>結論: 差分は「送信元が VPN プール IP」と「iPad 向け設定」だけ</h1></header>
+<div class="card"><div class="t teal">同率首位(最初に確認)・ GlobalProtect 側: Access Route(Include)にアプリ VPC の CIDR が無い</div>
+<p>iOS は IP ベースの Access Route だけで経路が決まる。Include にアプリ VPC の CIDR が無ければ AWS 宛はトンネルに乗らない。OS 別の Client Settings で Windows と違う設定を受けている可能性も高い。</p></div>
+<div class="card"><div class="t orange">同率首位 ・ AWS 側 + 社内ルータ: VPN プール CIDR の戻り経路・許可が無い</div>
+<p>社内 LAN の CIDR だけを BGP 広告・TGW / VPC ルート・SG に書いていると、送信元がプール IP の iPad だけ応答が戻らない。Palo Alto の Traffic ログが allow なのに受信 0 バイトならここ(FW が source NAT していれば除外)。</p></div>
+<div class="card"><div class="t gray">第 3 ・ 社内 FW / MDM: ゾーン間ポリシー不足、または Per-App VPN の Safari Domains 未登録</div>
+<p>Traffic ログが deny なら VPN ゾーン→DX ゾーンのポリシー(HIP 条件含む)。ログ自体が無ければ MDM の Per-App VPN で Safari Domains 未登録、または DNS 失敗。</p></div>
+<div class="card dark"><div class="t">最短の確定手順(15 分)</div>
+<p>PA の CLI で iPad のプール IP と Access Routes を確認し、Traffic ログを送信元 = プール IP で検索。ログ無し = GP / MDM 側、deny = FW ポリシー、allow で応答無し = AWS 側。</p></div>
+<div class="card"><div class="t">追加 AWS 費用(東京)</div>
+<p>設定修正のみ: $0 ・ HTTPS を ALB + ACM で統一: 約 $24/月 ・ Resolver endpoint を新設する場合のみ +$182.5/月</p></div>
+<div class="card"><div class="t">最初に撮るもの</div>
+<p>Safari のエラー画面。「接続できませんでした」は Safari の実文言に無く、推定は名前解決後の TCP 失敗。文言で DNS / 経路 / TLS を即判別できる。</p></div>
+</div>
+
+<!-- 3. 事象と構成 -->
+<div class="page" id="sec-03">
+<header class="sec"><div class="kicker">03 / 25 ・ 事象と構成</div><h1>事象と構成: 確認済みの事実と、未確認のまま残っている点</h1></header>
+<div class="card"><div class="t teal">確認済み(所与)</div>
+<ul>
+<li>AWS と社内網は Equinix 経由の Direct Connect。社内 LAN の PC からはアプリに到達できる</li>
+<li>Direct Connect 着地 VPC とアプリ VPC(EC2)は分離し、Transit Gateway で接続</li>
+<li>アプリは EC2 上の Web アプリ。iPad は Safari で URL を開くだけ(専用アプリ無し)</li>
+<li>名前解決: 社内は AD DNS、AWS 内リソースは AD と連携した Route 53</li>
+<li>iPad には GlobalProtect が入り、社内網に VPN 接続中。Safari は「接続できませんでした」</li>
+<li>同じ iPad(VPN 接続中)から社内 PC には到達できる</li>
+<li>iPad から到達できる別アプリがあり、その構成には ACM が含まれる</li>
+</ul></div>
+<div class="card"><div class="t red">未確認(診断の前提として要確認)</div>
+<ul>
+<li>Direct Connect の VIF 種別(transit VIF → DXGW → TGW か、private VIF → VGW か)と検査 VPC の有無</li>
+<li>GlobalProtect の gateway がオンプレ PAN-OS か Prisma Access か。iPad に配布中の Client Settings(Access Route / DNS / IP Pool)</li>
+<li>MDM の VPN プロファイル種別(デバイス VPN か Per-App VPN か)と Safari Domains の内容</li>
+<li>Safari のエラー画面の正確な全文(スクリーンショット)</li>
+<li>別アプリの ALB が internal か internet-facing か(VPN を切っても開けるか)</li>
+<li>VPN プール CIDR と、それが BGP で AWS に広告され、SG・ルートに含まれているか</li>
+<li>アプリ URL が http か https か。証明書の発行元(自己署名 / 社内 CA / 公開 CA)</li>
+<li>GlobalProtect 経由の Windows 端末から AWS アプリに届いた実績の有無(無ければ VPN 全体の問題)</li>
+<li>「社内 PC に到達」はどのアプリで、IP 指定か FQDN か。FW が VPN プールを社内 IP に source NAT しているか</li>
+</ul></div>
+</div>
+
+<!-- 4. そもそも論① -->
+<div class="page" id="sec-04">
+<header class="sec"><div class="kicker">04 / 25 ・ そもそも論①</div><h1>社内 PC は何を通って AWS に届いているか</h1></header>
+<h2>データ経路(往路と復路)</h2>
+<div class="lane corp"><div class="lt">社内網 / Equinix(東京)</div>
+<div class="flow">
+<div class="box"><div class="bt">社内 PC</div><div class="bs">送信元: 社内 LAN の IP</div></div>
+<div class="arrow teal">↕</div>
+<div class="box"><div class="bt">社内 DX ルータ</div><div class="bs">社内の CIDR を BGP で広告</div></div>
+<div class="arrow teal">↕</div>
+<div class="box"><div class="bt">Direct Connect</div><div class="bs">Equinix 東京の専用線</div></div>
+</div></div>
+<div class="arrow teal">↕</div>
+<div class="lane aws"><div class="lt">AWS(東京リージョン)</div>
+<div class="flow">
+<div class="box aws"><div class="bt">DX Gateway</div><div class="bs">transit VIF で TGW と接続</div></div>
+<div class="arrow aws">↕</div>
+<div class="box aws"><div class="bt">Transit Gateway</div><div class="bs">ルートテーブルで中継</div></div>
+<div class="arrow aws">↕</div>
+<div class="box aws"><div class="bt">アプリ VPC / EC2</div><div class="bs">サブネット RT と SG</div></div>
+</div></div>
+<div class="keep"><h2>名前解決(DNS)</h2>
+<div class="lane corp"><div class="lt">社内網</div>
+<div class="flow">
+<div class="box"><div class="bt">社内 PC</div><div class="bs">DNS 先は AD DNS</div></div>
+<div class="arrow teal">↓</div>
+<div class="box"><div class="bt">AD DNS</div><div class="bs">条件付きフォワーダで AWS 名を転送</div></div>
+</div></div></div>
+<div class="arrow teal">↓</div>
+<div class="lane aws"><div class="lt">AWS</div>
+<div class="flow">
+<div class="box aws"><div class="bt">Route 53 Resolver inbound endpoint</div><div class="bs">VPC 内の ENI ×2 が社内からの問い合わせを受ける</div></div>
+<div class="arrow aws">↓</div>
+<div class="box aws"><div class="bt">Private Hosted Zone</div><div class="bs">アプリ名 → EC2 の IP</div></div>
+</div></div>
+<div class="note">成立条件: 往路は「AWS が社内の CIDR を BGP で学習している」こと、復路は「EC2 から送信元 IP へ戻るルートと SG の許可がある」こと。Private Hosted Zone は VPC の外から直接は引けず、AD → inbound endpoint 経由でのみ解決できる。</div>
+</div>
+
+<!-- 5. そもそも論② -->
+<div class="page" id="sec-05">
+<header class="sec"><div class="kicker">05 / 25 ・ そもそも論②</div><h1>iPad はどこが違うか ― 通過する 5 つの関門</h1></header>
+<div class="flow">
+<div class="box"><div class="bt"><span class="num">1</span>iPad / Safari</div><div class="bs">送信元: VPN プール IP</div></div>
+<div class="arrow teal">↕</div>
+<div class="box gray"><div class="bt">Wi-Fi / LTE</div><div class="bs">インターネット経由</div></div>
+<div class="arrow teal">↕</div>
+<div class="box"><div class="bt"><span class="num">2</span>GP ゲートウェイ</div><div class="bs">Palo Alto FW</div></div>
+<div class="arrow teal">↕</div>
+<div class="box"><div class="bt"><span class="num">3</span>社内網</div><div class="bs">FW → DX ルータ</div></div>
+<div class="arrow teal">↕</div>
+<div class="box"><div class="bt">Direct Connect</div><div class="bs">Equinix 東京</div></div>
+<div class="arrow aws">↕</div>
+<div class="box aws"><div class="bt"><span class="num">4</span>DXGW / TGW</div><div class="bs">ルートテーブル</div></div>
+<div class="arrow aws">↕</div>
+<div class="box aws"><div class="bt"><span class="num">5</span>アプリ VPC</div><div class="bs">EC2 ・ SG</div></div>
+</div>
+<div class="note">社内網から先(3 〜 5)は社内 PC と同じ区間。差分は「送信元が VPN プール IP」であること。</div>
+<div class="card"><div class="t teal"><span class="num">1</span>iPad / MDM</div><p>VPN プロファイルが Per-App VPN なら、Safari は Safari Domains に一致する宛先だけトンネルを使う。IP 直打ちは対象外</p></div>
+<div class="card"><div class="t teal"><span class="num">2</span>GlobalProtect 設定</div><p>iOS は IP の Access Route だけで経路が決まる。Include に VPC CIDR が無いと AWS 宛はトンネルに乗らない(OS 別設定に注意)</p></div>
+<div class="card"><div class="t teal"><span class="num">3</span>社内 FW / ルータ</div><p>VPN ゾーン→DX ゾーンのセキュリティポリシー。VPN プール CIDR を BGP で AWS へ広告(または社内 IP へ source NAT)</p></div>
+<div class="card"><div class="t orange"><span class="num">4</span>TGW ルートテーブル</div><p>アプリ VPC 側のテーブルに VPN プール CIDR への戻り経路(DXGW attachment から propagate)があるか</p></div>
+<div class="card"><div class="t orange"><span class="num">5</span>アプリ VPC</div><p>サブネット RT に プール CIDR → TGW、SG の送信元に プール CIDR。社内 LAN だけの許可では iPad は届かない</p></div>
+</div>
+
+<!-- 6. 3 条件 -->
+<div class="page" id="sec-06">
+<header class="sec"><div class="kicker">06 / 25 ・ 3 つの条件</div><h1>接続が成立する 3 つの条件と、崩れたときの見え方</h1></header>
+<div class="card"><div class="t teal">① 名前解決</div>
+<p class="kv"><span class="k">必要なもの</span>iPad が gateway 配布の AD DNS を使い、AD → Route 53 Resolver inbound endpoint → Private Hosted Zone の順で引けること</p>
+<p class="kv"><span class="k">崩れたときの Safari</span>「ページを開けません。サーバが見つかりません。」</p>
+<p class="kv"><span class="k">本件での見立て</span>「接続できませんでした」が正確なら DNS は通っている公算。IP 直打ちで開けるかで確定する</p></div>
+<div class="card orange"><div class="t orange">② 往復の経路と許可(最有力)</div>
+<p class="kv"><span class="k">必要なもの</span>GP の Access Route → FW ポリシー → BGP 広告 → TGW / VPC ルート → SG・NACL が、往路と復路の両方で揃うこと</p>
+<p class="kv"><span class="k">崩れたときの Safari</span>「サーバに接続できなかったため、ページを開けません。」(silent drop なら「サーバが応答を停止しています」)</p>
+<p class="kv"><span class="k">本件での見立て</span>最有力。送信元が VPN プール IP であることが社内 PC との唯一の差で、この層の設定はプール CIDR を知らない可能性が高い</p></div>
+<div class="card"><div class="t teal">③ TLS の信頼</div>
+<p class="kv"><span class="k">必要なもの</span>証明書が Apple の要件(SAN、RSA 2048 bit 以上、825 日以内など)を満たし、発行 CA が iPad に信頼されていること</p>
+<p class="kv"><span class="k">崩れたときの Safari</span>「この接続はプライベートではありません」などの警告ページ(続行できる)</p>
+<p class="kv"><span class="k">本件での見立て</span>今回の文言とは別系統。ALB + ACM 公開証明書なら Amazon Root CA が iPadOS に標準搭載で、配布は不要</p></div>
+</div>
+
+<!-- 7. Safari の文言 -->
+<div class="page" id="sec-07">
+<header class="sec"><div class="kicker">07 / 25 ・ Safari の文言</div><h1>Safari の文言で、失敗した層を見分ける(iPadOS 26 の実文言)</h1></header>
+<div class="card"><div class="t">「ページを開けません。サーバが見つかりません。」</div>
+<p class="kv"><span class="k">相当するエラー</span>-1003 cannotFindHost</p>
+<p class="kv"><span class="k">失敗した層</span>名前解決(DNS)</p>
+<p class="kv"><span class="k">まず疑う箇所</span>GP 配布 DNS、Split DNS、AD の条件付きフォワーダ、Resolver endpoint、PHZ の関連付け</p></div>
+<div class="card orange"><div class="t">「サーバに接続できなかったため、ページを開けません。」</div>
+<p class="kv"><span class="k">相当するエラー</span>-1004 cannotConnectToHost</p>
+<p class="kv"><span class="k">失敗した層</span>TCP 接続(経路・FW・SG)</p>
+<p class="kv"><span class="k">まず疑う箇所</span>GP Access Route、FW ポリシー、BGP 広告、TGW / VPC ルート、SG / NACL</p></div>
+<div class="card"><div class="t">「ページを開けません。サーバが応答を停止しています。」</div>
+<p class="kv"><span class="k">相当するエラー</span>-1001 timedOut</p>
+<p class="kv"><span class="k">失敗した層</span>タイムアウト(silent drop)</p>
+<p class="kv"><span class="k">まず疑う箇所</span>同上。FW や Network Firewall の drop、戻り経路の欠落</p></div>
+<div class="card gray"><div class="t">「サーバとセキュリティ保護された接続を確立できなかったため、ページを開けません。」</div>
+<p class="kv"><span class="k">相当するエラー</span>-1200 secureConnectionFailed</p>
+<p class="kv"><span class="k">失敗した層</span>TLS ハンドシェイク</p>
+<p class="kv"><span class="k">まず疑う箇所</span>サーバ側の TLS バージョン、暗号スイート</p></div>
+<div class="card"><div class="t">「この接続はプライベートではありません」「安全ではありません」(続行できる警告)</div>
+<p class="kv"><span class="k">相当するエラー</span>-1201 〜 -1206</p>
+<p class="kv"><span class="k">失敗した層</span>証明書の信頼</p>
+<p class="kv"><span class="k">まず疑う箇所</span>証明書要件(SAN、825 日)、CA の MDM 配布、ALB + ACM への切替</p></div>
+<div class="note">報告の「接続できませんでした」は Safari / WebKit / CFNetwork のどの文字列にも無く、要約と考えられる(最も近いのは 2 つ目)。Apple 公式の文言とコードの対応表は無いため、画面を撮影し、必要なら sysdiagnose の「HTTP load failed (error code: -100x)」でコードを確定する。</div>
+</div>
+
+<!-- 8. 切り分けフロー -->
+<div class="page" id="sec-08">
+<header class="sec"><div class="kicker">08 / 25 ・ 切り分けフロー</div><h1>15 分で要因の所在を確定する切り分けフロー</h1></header>
+<div class="step"><div class="bt">① Palo Alto の CLI で iPad の割当 IP と、配布中の Access Routes を確認</div>
+<div class="mono">show global-protect-gateway current-user / show global-protect-gateway gateway</div>
+<div class="bs">Access Routes にアプリ VPC の CIDR(または 0.0.0.0/0)があるか。NAT ポリシーの有無も控える</div></div>
+<div class="branch teal"><div class="bh">無い → GP 側で確定</div><p>iOS 向け Client Settings の Include にアプリ VPC の CIDR を追加</p></div>
+<div class="branch"><div class="bh">ある → ②へ</div></div>
+<div class="step"><div class="bt">② Monitor &gt; Traffic を 送信元 = 割当 IP、宛先 = EC2 の IP で検索し、iPad の Safari を再読み込み</div>
+<div class="bs">ログの有無と action(allow / deny)、受信バイト数で、要因の所在が 3 つに分かれる</div></div>
+<div class="branch teal"><div class="bh">ログが無い → トンネル未通過</div><p>Per-App VPN の Safari Domains、DNS 失敗、別 gateway へ接続</p>
+<p><b>③</b> MDM プロファイル種別を確認。IP 直打ちで「サーバが見つかりません」なら DNS</p></div>
+<div class="branch"><div class="bh">deny → 社内 FW で確定</div><p>VPN ゾーン→DX ゾーンのポリシー不足、HIP 条件</p>
+<p><b>③</b> ポリシーに src = プール、dst = VPC CIDR、443 を追加(暫定は source NAT)</p></div>
+<div class="branch orange"><div class="bh">allow・応答無し → AWS 側で確定</div><p>戻り経路(BGP・TGW RT・VPC RT)と SG・NACL</p>
+<p><b>③</b> EC2 で tcpdump か Flow Logs: SYN が無く REJECT = SG / NACL、SYN-ACK が戻らない = 戻り経路(BGP・TGW RT・VPC RT)</p></div>
+</div>
+
+<!-- 9. DNS -->
+<div class="page" id="sec-09">
+<header class="sec"><div class="kicker">09 / 25 ・ 名前解決</div><h1>名前解決の経路と、iPad だけ失敗する落とし穴</h1></header>
+<div class="flow">
+<div class="box"><div class="bt">iPad(GlobalProtect)</div><div class="bs">DNS 先 = gateway が配布した AD DNS</div></div>
+<div class="arrow teal">↓</div>
+<div class="box"><div class="bt">AD DNS(社内)</div><div class="bs">条件付きフォワーダ: AWS ドメイン → endpoint の IP ×2</div></div>
+<div class="arrow teal">↓</div>
+<div class="box aws"><div class="bt">Route 53 Resolver</div><div class="bs">inbound endpoint(SG は AD の IP から 53 を許可)</div></div>
+<div class="arrow aws">↓</div>
+<div class="box aws"><div class="bt">Private Hosted Zone</div><div class="bs">endpoint のある VPC にも関連付けが必要</div></div>
+<div class="arrow aws">↓</div>
+<div class="box aws"><div class="bt">応答: EC2(or ALB)の IP</div><div class="bs">iPad は接続先を得て TCP 接続へ</div></div>
+</div>
+<h2>iPad だけ名前解決に失敗する典型要因と、切り分け方</h2>
+<div class="card"><div class="t teal">① iOS の既知制限(Palo Alto KB)</div><p>split tunnel 使用時に gateway 配布の DNS を使わないことがある。対処: DNS Suffix に AWS ドメインを追加、Split DNS Include、またはフルトンネル(0.0.0.0/0)</p></div>
+<div class="card"><div class="t teal">② Per-App VPN(MDM)</div><p>Split DNS が適用されず、Safari Domains 外の名前はローカル DNS で解決される。デバイス VPN に変更するか Safari Domains に追加</p></div>
+<div class="card"><div class="t teal">③ Split DNS の Include 漏れ</div><p>Domain Include に AWS の Private Hosted Zone 名が無いと、そのクエリは Wi-Fi 側の DNS に流れて NXDOMAIN になる</p></div>
+<div class="card"><div class="t teal">④ .local ドメイン(Apple)</div><p>iPadOS は Bonjour が .local を予約する。host.corp.local のような名前は unicast DNS で解決できないことがある</p></div>
+<div class="card"><div class="t orange">⑤ PHZ と endpoint の関連(AWS)</div><p>Private Hosted Zone が inbound endpoint のある VPC に未関連付け、または endpoint の SG が AD の IP からの 53 を許可していない</p></div>
+<div class="card dark"><div class="t">切り分け</div><p>Safari で http(s)://&lt;EC2 の IP&gt; が開けば DNS 層が原因。PA の Traffic ログで割当 IP → AD DNS(53)のセッション有無も確認する</p></div>
+</div>
+
+<!-- 10. 復路 -->
+<div class="page" id="sec-10">
+<header class="sec"><div class="kicker">10 / 25 ・ 復路</div><h1>復路(EC2 → iPad)が通るための 5 つの関門</h1></header>
+<div class="flow">
+<div class="box aws"><div class="bt">EC2 の応答</div><div class="bs">宛先 = iPad の割当 IP(VPN プール)</div></div>
+<div class="arrow aws">↓</div>
+<div class="box aws"><div class="bt">① SG / NACL</div><div class="bs">SG: 443 の送信元にプール CIDR。NACL は両方向</div></div>
+<div class="arrow aws">↓</div>
+<div class="box aws"><div class="bt">② サブネット RT</div><div class="bs">プール CIDR → tgw-id。同じ AZ に attachment</div></div>
+<div class="arrow aws">↓</div>
+<div class="box aws"><div class="bt">③ TGW RT</div><div class="bs">VPC 側テーブルにプール CIDR(DXGW から propagate)</div></div>
+<div class="arrow teal">↓</div>
+<div class="box"><div class="bt">④ BGP 広告</div><div class="bs">社内ルータが transit VIF でプール CIDR を広告</div></div>
+<div class="arrow teal">↓</div>
+<div class="box"><div class="bt">⑤ 社内 FW</div><div class="bs">GP トンネルへ配送。NAT 時は NAT 後 IP が基準</div></div>
+</div>
+<div class="card"><div class="t">社内 PC との差分は「送信元 IP」だけ</div>
+<ul>
+<li>社内 LAN の CIDR だけを前提に書かれた SG・ルート・BGP 広告は、VPN プール CIDR を知らない。往路が通っても復路で落ちる</li>
+<li>暫定策: FW で VPN プールを社内 IP に source NAT すれば、AWS 側を変えずに疎通確認できる(恒久策はプールの広告と許可)</li>
+<li>注意: DX が private VIF → VGW で着地する構成では、VGW から TGW へは中継できない(AWS は edge-to-edge 非対応)。VIF 種別の確認が先</li>
+</ul></div>
+<div class="card dark"><div class="t">AWS 側での確認手段</div>
+<div class="code">aws ec2 search-transit-gateway-routes --transit-gateway-route-table-id &lt;rtb-id&gt; --filters Name=state,Values=active</div>
+<p>TGW ルートテーブルにプール CIDR が propagated で載っているか</p>
+<div class="code">aws ec2 describe-route-tables / describe-security-groups</div>
+<p>サブネット RT の tgw ルートと、SG の 443 送信元</p>
+<p>Route Analyzer(Network Manager): Include return path で往復を解析(無料)。VPC Flow Logs: REJECT = SG / NACL、ACCEPT のみで応答無し = 戻り経路</p></div>
+</div>
+
+<!-- 11. ランキング -->
+<div class="page" id="sec-11">
+<header class="sec"><div class="kicker">11 / 25 ・ 要因ランキング</div><h1>要因ランキング: 1〜4 は同率、費用は ALB 化以外 $0</h1></header>
+<div class="card orange"><div class="t">1 (22%)・ VPN プール CIDR の戻り経路が AWS 側に無い(BGP 広告・TGW RT・サブネット RT)</div>
+<p class="kv"><span class="k">所在</span>社内ルータ + AWS</p>
+<p class="kv"><span class="k">15 分での確認</span>Traffic ログは allow で受信 0。TGW RT にプール無し</p>
+<p class="kv"><span class="k">対処</span>プールを集約 1 本で BGP 広告、TGW / サブネット RT に反映</p></div>
+<div class="card teal"><div class="t">2 (21%)・ GP の Access Route(Include)にアプリ VPC CIDR が無い(iOS は IP ルートのみ)</div>
+<p class="kv"><span class="k">所在</span>GlobalProtect</p>
+<p class="kv"><span class="k">15 分での確認</span>gateway の Access Routes。Traffic ログにセッション無し</p>
+<p class="kv"><span class="k">対処</span>iOS 向け config の Include に VPC CIDR と DNS Suffix</p></div>
+<div class="card"><div class="t">3 (16%)・ SG / NACL(検査 VPC の FW)が社内 LAN だけ許可</div>
+<p class="kv"><span class="k">所在</span>AWS</p>
+<p class="kv"><span class="k">15 分での確認</span>SG の 443 送信元。Flow Logs の REJECT</p>
+<p class="kv"><span class="k">対処</span>SG・NACL にプール CIDR(+ ICMP 3/4)</p></div>
+<div class="card"><div class="t">4 (14%)・ VPN ゾーン→DX ゾーンのポリシー・VR 経路・HIP 条件</div>
+<p class="kv"><span class="k">所在</span>社内 FW</p>
+<p class="kv"><span class="k">15 分での確認</span>Traffic ログ deny、policy-match</p>
+<p class="kv"><span class="k">対処</span>ポリシー追加、HIP を OS 別に分離</p></div>
+<div class="card"><div class="t">5 (12%)・ DNS: iOS の既知制限、Split DNS、.local、PHZ 関連付け</div>
+<p class="kv"><span class="k">所在</span>GP + DNS</p>
+<p class="kv"><span class="k">15 分での確認</span>文言「サーバが見つかりません」、53 の宛先</p>
+<p class="kv"><span class="k">対処</span>DNS Suffix / Include / フルトンネル</p></div>
+<div class="card"><div class="t">6 (9%)・ MDM の Per-App VPN で Safari Domains に FQDN が無い</div>
+<p class="kv"><span class="k">所在</span>iPad / MDM</p>
+<p class="kv"><span class="k">15 分での確認</span>プロファイルが applayer か</p>
+<p class="kv"><span class="k">対処</span>Safari Domains に追加 or デバイス VPN</p></div>
+<div class="card"><div class="t">7 (6%)・ L4 以降: 証明書要件・CA 未配布、PMTUD、Content Filter</div>
+<p class="kv"><span class="k">所在</span>アプリ / MDM</p>
+<p class="kv"><span class="k">15 分での確認</span>文言が TLS 系・警告。openssl で確認</p>
+<p class="kv"><span class="k">対処</span>ALB + ACM(約 $24/月)、CA 配布、SG に ICMP</p></div>
+<div class="note">確率は 3 名の専門家(Palo Alto / AWS / Apple MDM)の独立診断を統合した事前の目安。1〜4 は誤差内の同率で、プールを想定しない設計なら同時に欠けるため、1 つ直して解消しなくても手順を最後まで進める。文言が「サーバが見つかりません」なら 5 が、MDM が Per-App VPN なら 6 が首位に入れ替わる。</div>
+</div>
+
+<!-- 12. fix-gp -->
+<div class="page" id="sec-12">
+<header class="sec"><div class="kicker">12 / 25 ・ GlobalProtect / 社内 FW 側</div><h1>GlobalProtect / 社内 FW 側: 確認と設定の箇所</h1></header>
+<div class="card"><div class="t teal">① Client Settings の選別</div><p>Network &gt; GlobalProtect &gt; Gateways &gt; Agent &gt; Client Settings。Config Selection Criteria(OS = iOS、ユーザグループ)で iPad がどの設定に当たるか。先頭一致なので順序も確認</p></div>
+<div class="card"><div class="t teal">② Access Route(最有力)</div><p>同 &gt; Split Tunnel &gt; Access Route。Include にアプリ VPC の CIDR と Resolver endpoint のサブネット(または 0.0.0.0/0 と ::/0)。iOS ではドメイン型の分割は効かない</p></div>
+<div class="card"><div class="t teal">③ DNS 配布</div><p>同 &gt; Network Services。Primary / Secondary DNS = AD DNS、DNS Suffix に AWS のゾーン名。Split DNS を使うなら Domain Include に AWS のゾーン名を追加</p></div>
+<div class="card"><div class="t gray">④ セキュリティポリシー</div><p>Policies &gt; Security。VPN ゾーン → DX ゾーン、送信元 = IP Pool、宛先 = アプリ VPC CIDR、443 / 80 を allow。iOS が満たせない HIP 条件(Disk Encryption 等)は外す</p></div>
+<div class="card"><div class="t gray">⑤ 戻り経路 / NAT</div><p>DX ルータで IP Pool を BGP 広告(集約 1 本。VIF あたり 100 prefix の上限超過で BGP が落ちる)。暫定: Policies &gt; NAT で Pool → DX ゾーン宛を社内 IP に source NAT</p></div>
+<div class="card dark"><div class="t">⑥ 確認コマンド(PAN-OS)</div>
+<div class="code">show global-protect-gateway current-user
+show global-protect-gateway gateway
+test security-policy-match ...
+test routing fib-lookup virtual-router default ip &lt;EC2 IP&gt;</div>
+<p>Monitor &gt; Logs &gt; Traffic を (addr.src in &lt;割当 IP&gt;) で絞る</p></div>
+</div>
+
+<!-- 13. fix-aws -->
+<div class="page" id="sec-13">
+<header class="sec"><div class="kicker">13 / 25 ・ AWS 側</div><h1>AWS 側: 確認と設定の箇所(修正そのものは追加費用ゼロ)</h1></header>
+<div class="card"><div class="t orange">① Direct Connect</div><p>VIF 種別(transit / private)と BGP 状態。CloudWatch の VirtualInterfaceBgpPrefixesAccepted でプール CIDR の広告が受理されたか。private VIF → VGW 着地なら TGW へ中継できず、構成変更が必要</p></div>
+<div class="card"><div class="t orange">② TGW ルートテーブル</div><p>アプリ VPC attachment が関連付くテーブルにプール CIDR(DXGW attachment からの propagated)。DXGW attachment 側のテーブルにアプリ VPC CIDR。blackhole と static の優先に注意</p></div>
+<div class="card"><div class="t orange">③ アプリ VPC のルート</div><p>EC2 サブネットの RT に プール CIDR(または集約)→ tgw-id。TGW attachment が EC2 と同じ AZ のサブネットにあるか</p></div>
+<div class="card"><div class="t orange">④ SG / NACL</div><p>EC2(または ALB)の SG inbound 443 / 80 の送信元にプール CIDR(prefix list で社内 LAN と一括管理)。カスタム NACL は inbound 443 と outbound 1024-65535 の両方向</p></div>
+<div class="card"><div class="t orange">⑤ 検査 VPC がある場合</div><p>Network Firewall / VM-Series の pass ルールにプール CIDR を追加。検査 VPC attachment の appliance mode を有効化(片方向だけ別 AZ を通ると drop される)</p></div>
+<div class="card dark"><div class="t">⑥ 検証ツールの順番</div><p>Route Analyzer(TGW RT の往復、無料)→ Reachability Analyzer(VPC 内の順方向、$0.10/回。別アカウントは Organizations の trusted access が前提)→ VPC / TGW Flow Logs(REJECT、packets-lost-no-route)で実トラフィックを裏取り</p></div>
+</div>
+
+<!-- 14. fix-mdm -->
+<div class="page" id="sec-14">
+<header class="sec"><div class="kicker">14 / 25 ・ iPad / MDM 側</div><h1>iPad / MDM 側: VPN プロファイルの種別と Safari Domains</h1></header>
+<h2>まず種別を見分ける(MDM から .mobileconfig を出力)</h2>
+<div class="card teal"><div class="t teal">デバイス VPN</div><p class="mono">com.apple.vpn.managed</p><p>OnDemandRules = Connect。Safari を含む全アプリがトンネルを使う。端末側の要因はほぼ除外でき、経路か DNS の問題</p></div>
+<div class="card orange"><div class="t orange">Per-App VPN</div><p class="mono">com.apple.vpn.managed.applayer</p><p>VendorConfig の OnlyAppLevel = 1。管理対象アプリと、Safari Domains に一致する宛先だけがトンネルを使う</p></div>
+<div class="card dark"><div class="t">Per-App VPN だった場合の対処</div>
+<ul>
+<li>Intune: Devices &gt; Configuration &gt; VPN プロファイル &gt; Automatic VPN &gt; Per-app VPN &gt; 「Safari URLs that will trigger this VPN」にアプリの FQDN を追加(Associated Domains ではない)</li>
+<li>Jamf / Workspace ONE: 「Safari Domains」に同じく追加。Apple のキーはいずれも SafariDomains</li>
+<li>書式: 完全一致かサフィックス一致かは非公開のため、FQDN と *.親ドメイン を併記。既に開ける別アプリと同じ書式に揃える</li>
+<li>Excluded Domains に親ドメインが入っていれば除外が勝つ。Per-App と On-demand の同時使用は Intune が非推奨</li>
+<li>IP 直打ちは Safari Domains に一致しないので、Per-App では切り分け根拠にしない</li>
+<li>AppLayerVPN ペイロードは 1 デバイスに 1 つ。Safari だけが対象の要件なら、デバイス VPN への変更が最も単純</li>
+</ul></div>
+<div class="card"><div class="t">その他の端末要因</div>
+<ul>
+<li>iCloud Private Relay: VPN を通る通信には使われないが、監理対象なら MDM の制限で恒久的に無効化できる</li>
+<li>証明書: 手動配布した CA は「証明書信頼設定」で完全な信頼が必要。MDM 配布なら自動的に信頼される</li>
+<li>確認場所: 設定 &gt; 一般 &gt; VPN とデバイス管理。GP アプリの画面には割当 IP や経路は出ない</li>
+</ul></div>
+</div>
+
+<!-- 15. ACM -->
+<div class="page" id="sec-15">
+<header class="sec"><div class="kicker">15 / 25 ・ ACM の役割</div><h1>ACM の役割: 「別アプリが iPad から開ける」構成の推定と注意点</h1></header>
+<div class="flow">
+<div class="box"><div class="bt">iPad / Safari</div><div class="bs">Amazon Root CA を標準搭載 → 証明書配布は不要</div></div>
+<div class="arrow teal">↓</div>
+<div class="box aws"><div class="bt">内部 ALB(internal)</div><div class="bs">HTTPS:443 ・ ACM 公開証明書(無料)・ SG</div></div>
+<div class="arrow aws">↓</div>
+<div class="box aws"><div class="bt">ターゲットグループ</div><div class="bs">ヘルスチェック ・ HTTP:80</div></div>
+<div class="arrow aws">↓</div>
+<div class="box aws"><div class="bt">EC2</div><div class="bs">HTTP のままでよい(ALB が TLS を終端)</div></div>
+</div>
+<h2>名前解決(ALB の名前)</h2>
+<div class="flow">
+<div class="box aws tint-orange"><div class="bt">Private Hosted Zone</div><div class="bs">app.example.co.jp → ALB(Alias)。社内・VPN からの解決に使う</div></div>
+<div class="box dashed" style="margin-top:6pt"><div class="bt">Public Hosted Zone</div><div class="bs">ACM の DNS 検証 CNAME だけを置く(split-horizon)</div></div>
+</div>
+<div class="card"><div class="t orange">ACM 証明書は EC2 に直接入らない</div><p>ALB / NLB / CloudFront 等の統合サービス専用(EC2 直載せは Nitro Enclave、エクスポート可能証明書 $7/FQDN、ACME のいずれか)。「ACM を使っている」= ほぼ確実に ALB 等の前段がある</p></div>
+<div class="card"><div class="t orange">内部 ALB でも公開証明書を使える(AWS FAQ)</div><p>会社の公開ドメイン配下の名前にし、公開 DNS に検証用 CNAME を置けば、実際の Alias は Private Hosted Zone 側に置ける(split-horizon)。有効期間 198 日、ACM が自動更新</p></div>
+<div class="card dark"><div class="t">注意: 比較対象として妥当か</div><p>別アプリの ALB が internet-facing なら、iPad は VPN の外(インターネット)で届いている可能性があり、閉域経路が正常な証拠にはならない。VPN を切っても開けるか、FQDN が公開 DNS で引けるかで確認する</p></div>
+</div>
+
+<!-- 16. 推奨構成 -->
+<div class="page" id="sec-16">
+<header class="sec"><div class="kicker">16 / 25 ・ 推奨構成(案)</div><h1>推奨構成(案): 設定修正で到達させ、HTTPS は ALB + ACM で揃える</h1></header>
+<div class="lane corp"><div class="lt">設定変更のみ(追加費用 0)</div>
+<div class="flow">
+<div class="box"><div class="bt">iPad(MDM)</div><div class="bs">デバイス VPN か、Safari Domains に FQDN</div></div>
+<div class="arrow teal">↓</div>
+<div class="box"><div class="bt">GP 設定(iOS)</div><div class="bs">Include に VPC CIDR。DNS = AD DNS</div></div>
+<div class="arrow teal">↓</div>
+<div class="box"><div class="bt">FW ポリシー</div><div class="bs">VPN ゾーン→DX ゾーン、Pool→VPC 443 を allow</div></div>
+<div class="arrow teal">↓</div>
+<div class="box"><div class="bt">DX ルータ BGP</div><div class="bs">IP Pool を集約 1 本で AWS へ広告</div></div>
+<div class="arrow aws">↓</div>
+<div class="box aws"><div class="bt">TGW RT</div><div class="bs">VPC 側テーブルに Pool を propagate</div></div>
+<div class="arrow aws">↓</div>
+<div class="box aws"><div class="bt">アプリ VPC</div><div class="bs">RT: Pool → tgw。SG: Pool を許可</div></div>
+</div></div>
+<div class="lane aws"><div class="lt">任意の追加(月額 約 $24): HTTPS を ACM 公開証明書で統一</div>
+<div class="flow">
+<div class="box dashed"><div class="bt">公開ゾーン</div><div class="bs">DNS 検証 CNAME のみ(split-horizon)</div></div>
+<div class="arrow">↓(検証のみ)</div>
+<div class="box aws"><div class="bt">PHZ の Alias</div><div class="bs">アプリ名 → ALB(Private Hosted Zone)</div></div>
+<div class="arrow aws">↓</div>
+<div class="box aws"><div class="bt">内部 ALB + ACM</div><div class="bs">HTTPS:443 ・ 公開証明書(無料)。アプリ VPC の EC2 の前段に置く</div></div>
+</div></div>
+<div class="note">到達性の修復に ALB は不要。ALB + ACM は「別アプリと同じ HTTPS 運用に揃え、iPad への証明書配布を無くす」ための任意項目。Route 53 Resolver inbound endpoint は AD 連携で既存なら追加費用無し(新設時のみ月額 $182.5)。</div>
+</div>
+
+<!-- 17. 費用 -->
+<div class="page" id="sec-17">
+<header class="sec"><div class="kicker">17 / 25 ・ 月額試算</div><h1>追加リソースの月額試算(東京リージョン、730 時間/月、USD 税抜)</h1></header>
+<div class="card teal"><div class="t">設定修正(Access Route、FW ポリシー、BGP 広告、TGW / VPC ルート、SG、MDM)</div>
+<p class="kv"><span class="k">単価(東京)</span>—</p><p class="kv"><span class="k">月額</span>$0</p><p class="kv"><span class="k">位置づけ</span>必須。到達性の修復はここで完結する</p></div>
+<div class="card"><div class="t">Application Load Balancer(internal)</div>
+<p class="kv"><span class="k">単価(東京)</span>$0.0243/時 + LCU $0.008/時</p><p class="kv"><span class="k">月額</span>$17.74 + $5.84 = $23.58</p><p class="kv"><span class="k">位置づけ</span>任意。HTTPS を ACM 公開証明書で統一</p></div>
+<div class="card"><div class="t">ACM 公開証明書(ALB 用、エクスポート不可)</div>
+<p class="kv"><span class="k">単価(東京)</span>$0(統合サービスで利用)</p><p class="kv"><span class="k">月額</span>$0</p><p class="kv"><span class="k">位置づけ</span>任意。ALB とセット</p></div>
+<div class="card"><div class="t">Route 53 公開ホストゾーン(DNS 検証用、未保有の場合)</div>
+<p class="kv"><span class="k">単価(東京)</span>$0.50/ゾーン/月</p><p class="kv"><span class="k">月額</span>$0.50</p><p class="kv"><span class="k">位置づけ</span>任意</p></div>
+<div class="card"><div class="t">Route 53 Resolver inbound endpoint(未保有の場合のみ)</div>
+<p class="kv"><span class="k">単価(東京)</span>$0.125/ENI/時 × 2 ENI</p><p class="kv"><span class="k">月額</span>$182.50</p><p class="kv"><span class="k">位置づけ</span>AD 連携で既存なら $0</p></div>
+<div class="card"><div class="t">診断(一時): Reachability Analyzer 10 回 + Flow Logs 20 GB。Route Analyzer は無料</div>
+<p class="kv"><span class="k">単価(東京)</span>$0.10/回、$0.76/GB + 保存 $0.033/GB-月</p><p class="kv"><span class="k">月額</span>$1.00 + $15.86</p><p class="kv"><span class="k">位置づけ</span>調査中のみ。終了後に Flow Logs を削除</p></div>
+<h2>まとめ(3 パターン)</h2>
+<div class="card teal"><div class="t teal">A. 設定修正のみ</div><p class="big">$0 / 月</p><p>診断の一時費用 約 $17</p></div>
+<div class="card orange"><div class="t orange">B. A + ALB と ACM で HTTPS 統一</div><p class="big">約 $24.08 / 月</p><p>ALB $23.58 + 公開ゾーン $0.50</p></div>
+<div class="card gray"><div class="t gray">C. Resolver endpoint を新設する場合</div><p class="big">+$182.50 / 月</p><p>inbound のみ。outbound も新設なら $365.00</p></div>
+</div>
+
+<!-- 18. 算出根拠 -->
+<div class="page" id="sec-18">
+<header class="sec"><div class="kicker">18 / 25 ・ 算出根拠</div><h1>算出根拠と前提(料金は 2026 年 10 月時点の定価)</h1></header>
+<div class="card dark"><div class="t">計算式</div>
+<div class="code">ALB: 0.0243 × 730 = 17.74
+LCU: 0.008 × 730 × 1 = 5.84 → 23.58</div>
+<div class="code">Resolver endpoint: 0.125 × 730 × 2 ENI = 182.50
+(inbound + outbound なら 365.00)</div>
+<div class="code">Flow Logs: 20 GB × 0.76 = 15.20
+保存: 20 GB × 0.033 = 0.66 → 15.86
+(S3 配信なら 0.38/GB)</div>
+<div class="code">Reachability Analyzer: 0.10 × 10 回 = 1.00</div>
+<div class="code">参考 TGW: 0.07 × 730 = 51.10 / attachment
+データ処理 0.02/GB(既存構成のままなら追加なし)</div>
+<div class="code">参考 DX 転送: 東京 → 日本 0.041/GB
+iPad 分 100 GB なら 4.10</div></div>
+<div class="card"><div class="t">前提と注記</div>
+<ul>
+<li>単価は AWS Price List API の ap-northeast-1 ファイル(ELB 2026-09-11、VPC 2026-10-16、Route 53 2026-09-11、ACM / Private CA 2026-10-20、CloudWatch 2026-10-07 発行)と各料金ページで確認。料金ページ本文は US East の例示値しか出ないため、Price List で東京価格を裏取りした</li>
+<li>USD 税抜。為替換算と消費税は別途。導入時に AWS Pricing Calculator(東京)で最終確認する</li>
+<li>LCU は社内数十台規模を想定して 1 と仮定。ALB 導入後に ConsumedLCUs を 1 週間観測して補正する</li>
+<li>採用しない案の単価(参考): AWS Private CA $400/月(短期証明書モード $50)+ MDM で CA 配布、AWS Client VPN $0.15/時(約 $109.50/サブネット/月)+ $0.05/接続時間 + 公開 IPv4 $0.005/時、AWS Network Firewall $0.395/endpoint-時 + $0.065/GB</li>
+</ul></div>
+</div>
+
+<!-- 19. 次のアクション -->
+<div class="page" id="sec-19">
+<header class="sec"><div class="kicker">19 / 25 ・ 次のアクション</div><h1>次のアクション(担当別)</h1></header>
+<div class="card"><div class="t">端末 / MDM</div><p>Safari のエラー画面を撮影。MDM の VPN プロファイル種別(デバイス / Per-App)と Safari Domains を確認し、.mobileconfig を出力</p><p class="kv"><span class="k">目安</span>当日 ・ <span class="k">成果物</span>スクリーンショット、プロファイル</p></div>
+<div class="card teal"><div class="t">ネットワーク(Palo Alto)</div><p>CLI で割当 IP と Access Routes を確認 → Traffic ログで 3 分岐 → iOS 向け Client Settings の Include / DNS / ゾーン間ポリシーを修正</p><p class="kv"><span class="k">目安</span>当日 ・ <span class="k">成果物</span>設定差分、ログ抜粋</p></div>
+<div class="card"><div class="t">ネットワーク(DX ルータ)</div><p>IP Pool の BGP 広告(集約 1 本)と広告 prefix 数(上限 100)の確認。Prisma Access の場合は Service Connection の経路設定</p><p class="kv"><span class="k">目安</span>1〜2 日 ・ <span class="k">成果物</span>BGP 広告リスト</p></div>
+<div class="card orange"><div class="t">AWS</div><p>VIF 種別、TGW RT、サブネット RT、SG / NACL にプール CIDR を反映。Route Analyzer → Reachability Analyzer → Flow Logs で検証</p><p class="kv"><span class="k">目安</span>1〜2 日 ・ <span class="k">成果物</span>変更記録、解析結果</p></div>
+<div class="card"><div class="t">アプリ担当</div><p>URL スキーム(http / https)と証明書(openssl s_client で SAN・有効期間・発行元)を確認。任意で ALB + ACM 化を設計</p><p class="kv"><span class="k">目安</span>1 週間 ・ <span class="k">成果物</span>証明書レポート、ALB 設計</p></div>
+<div class="card"><div class="t">全体</div><p>修正後に iPad から再試験 → 診断用の Flow Logs を削除 → 構成管理に反映</p><p class="kv"><span class="k">目安</span>修正後 ・ <span class="k">成果物</span>完了報告</p></div>
+</div>
+
+<!-- 20. refs 1 -->
+<div class="page" id="sec-20">
+<header class="sec"><div class="kicker">20 / 25 ・ 参考 URL(1/6)</div><h1>GlobalProtect の経路・DNS・ゾーン</h1></header>
+<div class="ref"><div class="rt">[1] Palo Alto: Configure a Split Tunnel Based on the Access Route(Include / Exclude、未設定ならフルトンネル)</div><div class="url">https://docs.paloaltonetworks.com/globalprotect/administration/globalprotect-gateways/split-tunnel-traffic-on-globalprotect-gateways/configure-a-split-tunnel-based-on-the-access-route</div></div>
+<div class="ref"><div class="rt">[2] Palo Alto: Configure a Split Tunnel Based on the Domain and Application(Windows / macOS のみ)</div><div class="url">https://docs.paloaltonetworks.com/globalprotect/administration/globalprotect-gateways/split-tunnel-traffic-on-globalprotect-gateways/configure-a-split-tunnel-based-on-the-domain-and-application</div></div>
+<div class="ref"><div class="rt">[3] Palo Alto: Client Settings Tab(PAN-OS 11.1 Web Interface Help: Config Selection Criteria、Network Services)</div><div class="url">https://docs.paloaltonetworks.com/ngfw/help/11-1/globalprotect/network-globalprotect-gateways/globalprotect-gateways-agent-tab/client-settings-tab</div></div>
+<div class="ref"><div class="rt">[4] Palo Alto: Configure Split DNS for GlobalProtect App on iOS Endpoints(iOS は IP ルートが経路、Domain ルールが DNS)</div><div class="url">https://docs.paloaltonetworks.com/globalprotect/administration/globalprotect-gateways/split-tunnel-traffic-on-globalprotect-gateways/split-dns/configure-split-dns-for-globalprotect-app-on-ios-endpoints</div></div>
+<div class="ref"><div class="rt">[5] Palo Alto: Create Interfaces and Zones for GlobalProtect(VPN ゾーンと他ゾーン間はポリシーが必須)</div><div class="url">https://docs.paloaltonetworks.com/globalprotect/administration/get-started/create-interfaces-and-zones-for-globalprotect</div></div>
+<div class="ref"><div class="rt">[6] Palo Alto KB: Troubleshooting GlobalProtect(IP Pool の戻り経路、ゾーン間ポリシー、ログ)</div><div class="url">https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?id=kA10g000000ClkBCAS</div></div>
+</div>
+
+<!-- 21. refs 2 -->
+<div class="page cont" id="sec-21">
+<header class="sec"><div class="kicker">21 / 25 ・ 参考 URL(2/6)</div><h1>GlobalProtect の CLI・IP Pool・MDM 配布</h1></header>
+<div class="ref"><div class="rt">[7] Palo Alto KB: Useful GlobalProtect gateway CLI commands(current-user / gateway / flow)</div><div class="url">https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?id=kA10g000000ClhQCAS</div></div>
+<div class="ref"><div class="rt">[8] Palo Alto KB: Why GlobalProtect users cannot access the internal resources(IP Pool の変更、source NAT の回避策)</div><div class="url">https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?id=kA10g000000ClaBCAS</div></div>
+<div class="ref"><div class="rt">[9] Palo Alto KB: GlobalProtect Gateway DNS Settings Ignored on iOS Devices(split tunnel 時の既知制限)</div><div class="url">https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?id=kA10g000000ClpKCAS</div></div>
+<div class="ref"><div class="rt">[10] Palo Alto: Configure a Per-App VPN Configuration for iOS Endpoints Using Jamf Pro(Safari Domains)</div><div class="url">https://docs.paloaltonetworks.com/globalprotect/administration/globalprotect-apps/deploy-the-globalprotect-app-on-mobiles/manage-the-globalprotect-app-using-jamf/manage-the-globalprotect-app-for-ios-using-jamf-pro/configure-ios-endpoints-using-jamf-configuration-profiles/configure-a-per-app-vpn-configuration-for-ios-endpoints-using-jamf-pro</div></div>
+<div class="ref"><div class="rt">[11] Palo Alto: Configure GlobalProtect Settings on iOS Devices via Microsoft Intune(Per-App / Always-On の設定)</div><div class="url">https://docs.paloaltonetworks.com/globalprotect/administration/globalprotect-apps/deploy-the-globalprotect-app-on-mobiles/manage-the-globalprotect-app-using-microsoft-intune/configure-mincrosoft-intune-for-ios-endpoints-new/configure-globalprotect-settings-on-ios-devices-via-microsoft-intune</div></div>
+<div class="ref"><div class="rt">[12] Palo Alto: Example: GlobalProtect iOS App App-Level VPN Configuration(applayer ペイロードのサンプル)</div><div class="url">https://docs.paloaltonetworks.com/globalprotect/administration/globalprotect-apps/deploy-the-globalprotect-app-on-mobiles/manage-the-globalprotect-app-using-other-third-party-mdms/configure-the-globalprotect-app-for-ios/example-globalprotect-ios-app-app-level-vpn-configuration</div></div>
+</div>
+
+<!-- 22. refs 3 -->
+<div class="page cont" id="sec-22">
+<header class="sec"><div class="kicker">22 / 25 ・ 参考 URL(3/6)</div><h1>HIP・Apple / MDM の VPN 仕様・Direct Connect</h1></header>
+<div class="ref"><div class="rt">[13] Palo Alto: What Data Does the GlobalProtect App Collect on Each OS(iOS の HIP 収集項目)</div><div class="url">https://docs.paloaltonetworks.com/globalprotect/administration/host-information/host-information-profile-hip-in-security-policy-enforcement/ensure-host-compliance-with-hip-checks/what-data-does-the-globalprotect-app-collect-on-each-operating-system</div></div>
+<div class="ref"><div class="rt">[14] Apple: AppLayerVPN ペイロード設定(Safari ドメイン、日本語)</div><div class="url">https://support.apple.com/ja-jp/guide/deployment/dep0323d652d/web</div></div>
+<div class="ref"><div class="rt">[15] Apple Developer: AppLayerVPN(SafariDomains / AssociatedDomains / ExcludedDomains)</div><div class="url">https://developer.apple.com/documentation/devicemanagement/applayervpn</div></div>
+<div class="ref"><div class="rt">[16] Microsoft: Configure VPN settings for Apple devices in Intune(Safari URLs)</div><div class="url">https://learn.microsoft.com/en-us/intune/intune-service/configuration/vpn-settings-ios</div></div>
+<div class="ref"><div class="rt">[17] Apple: VPN settings for Apple devices(VPN の DNS 優先規則)</div><div class="url">https://support.apple.com/guide/deployment/dep56027fbf1/web</div></div>
+<div class="ref"><div class="rt">[18] Apple: Unable to resolve unicast DNS names that end in .local</div><div class="url">https://support.apple.com/en-us/101297</div></div>
+<div class="ref"><div class="rt">[19] AWS: Troubleshoot routing issues(Direct Connect: まずオンプレ側の BGP 広告を確認)</div><div class="url">https://docs.aws.amazon.com/directconnect/latest/UserGuide/ts-routing.html</div></div>
+<div class="ref"><div class="rt">[20] AWS: Direct Connect quotas(BGP セッションあたり 100 prefix、超過で DOWN)</div><div class="url">https://docs.aws.amazon.com/directconnect/latest/UserGuide/limits.html</div></div>
+<div class="ref"><div class="rt">[21] AWS: Direct Connect gateways and Transit Gateway associations(transit VIF のみ TGW 可)</div><div class="url">https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-transit-gateways.html</div></div>
+<div class="ref"><div class="rt">[22] AWS: Direct Connect ゲートウェイの許可されたプレフィックスの相互作用(日本語)</div><div class="url">https://docs.aws.amazon.com/ja_jp/directconnect/latest/UserGuide/allowed-to-prefixes.html</div></div>
+<div class="ref"><div class="rt">[23] AWS: How AWS Transit Gateway works(propagation、評価順、appliance mode)</div><div class="url">https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html</div></div>
+</div>
+
+<!-- 23. refs 4 -->
+<div class="page cont" id="sec-23">
+<header class="sec"><div class="kicker">23 / 25 ・ 参考 URL(4/6)</div><h1>VPC ルーティング・SG / NACL・診断ツール</h1></header>
+<div class="ref"><div class="rt">[24] AWS: Amazon VPC attachments in AWS Transit Gateway(AZ 要件、サブネット RT の戻り経路)</div><div class="url">https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html</div></div>
+<div class="ref"><div class="rt">[25] AWS: How route priority works(最長一致、TGW は static のみ)</div><div class="url">https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html</div></div>
+<div class="ref"><div class="rt">[26] AWS: セキュリティグループのルール(許可のみ、CIDR / prefix list)</div><div class="url">https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/security-group-rules.html</div></div>
+<div class="ref"><div class="rt">[27] AWS: Custom network ACLs(ステートレス、エフェメラルポート)</div><div class="url">https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html</div></div>
+<div class="ref"><div class="rt">[28] AWS: VPC peering limitations(edge-to-edge routing は非対応)</div><div class="url">https://docs.aws.amazon.com/vpc/latest/peering/invalid-peering-configurations.html</div></div>
+<div class="ref"><div class="rt">[29] AWS: Gateway route tables(VGW 着地のトラフィックは TGW へ転送できない)</div><div class="url">https://docs.aws.amazon.com/vpc/latest/userguide/gateway-route-tables.html</div></div>
+<div class="ref"><div class="rt">[30] AWS: How Reachability Analyzer works(静的解析、TGW 経由は順方向のみ)</div><div class="url">https://docs.aws.amazon.com/vpc/latest/reachability/how-reachability-analyzer-works.html</div></div>
+<div class="ref"><div class="rt">[31] AWS: Cross-account analyses for Reachability Analyzer(Organizations の trusted access)</div><div class="url">https://docs.aws.amazon.com/vpc/latest/reachability/multi-account.html</div></div>
+<div class="ref"><div class="rt">[32] AWS: Route Analyzer for AWS Network Manager(TGW ルートテーブルの往復、無料)</div><div class="url">https://docs.aws.amazon.com/network-manager/latest/tgwnm/route-analyzer.html</div></div>
+<div class="ref"><div class="rt">[33] AWS: AWS Transit Gateway Flow Logs(packets-lost-no-route / blackhole)</div><div class="url">https://docs.aws.amazon.com/vpc/latest/tgw/tgw-flow-logs.html</div></div>
+</div>
+
+<!-- 24. refs 5 -->
+<div class="page cont" id="sec-24">
+<header class="sec"><div class="kicker">24 / 25 ・ 参考 URL(5/6)</div><h1>DNS(Route 53 / AD)・Apple の証明書と Safari</h1></header>
+<div class="ref"><div class="rt">[34] AWS: Flow log records(ACCEPT / REJECT、NODATA)</div><div class="url">https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html</div></div>
+<div class="ref"><div class="rt">[35] AWS: Understanding Amazon DNS(PHZ は VPN の向こう側から引けない)</div><div class="url">https://docs.aws.amazon.com/vpc/latest/userguide/AmazonDNS-concepts.html</div></div>
+<div class="ref"><div class="rt">[36] AWS: Forwarding inbound DNS queries to your VPCs(inbound endpoint)</div><div class="url">https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-forwarding-inbound-queries.html</div></div>
+<div class="ref"><div class="rt">[37] AWS: Values for inbound endpoints(SG は 53/TCP と UDP、最低 2 IP)</div><div class="url">https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-forwarding-inbound-queries-values.html</div></div>
+<div class="ref"><div class="rt">[38] AWS: Considerations when working with a private hosted zone(split-view DNS、Resolver ルールの優先)</div><div class="url">https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/hosted-zone-private-considerations.html</div></div>
+<div class="ref"><div class="rt">[39] Microsoft: DNS Forwarding and Fallback in Windows Server(条件付きフォワーダ)</div><div class="url">https://learn.microsoft.com/en-us/windows-server/networking/dns/forwarding</div></div>
+<div class="ref"><div class="rt">[40] Apple: iOS 13 以降で信頼される証明書の要件(SAN、2048 bit、825 日)</div><div class="url">https://support.apple.com/ja-jp/103769</div></div>
+<div class="ref"><div class="rt">[41] Apple: 手動でインストールした証明書プロファイルを信頼する(MDM 配布は自動信頼)</div><div class="url">https://support.apple.com/ja-jp/102390</div></div>
+<div class="ref"><div class="rt">[42] Apple: Safari で「安全ではありません」の警告が表示される場合</div><div class="url">https://support.apple.com/ja-jp/102279</div></div>
+<div class="ref"><div class="rt">[43] Apple Developer: URLError cannotConnectToHost(-1004)/ cannotFindHost(-1003)</div><div class="url">https://developer.apple.com/documentation/foundation/urlerror/cannotconnecttohost</div></div>
+<div class="ref"><div class="rt">[44] WebKit: Features in Safari 18.2(HTTPS を先に試し、失敗時のみ HTTP)</div><div class="url">https://webkit.org/blog/16301/webkit-features-in-safari-18-2/</div></div>
+</div>
+
+<!-- 25. refs 6 -->
+<div class="page cont" id="sec-25">
+<header class="sec"><div class="kicker">25 / 25 ・ 参考 URL(6/6)</div><h1>ACM・料金ページ・Price List・Safari 文言</h1></header>
+<div class="ref"><div class="rt">[45] AWS: ACM Managed automation with integrated services(EC2 直載せは Nitro Enclave が必要)</div><div class="url">https://docs.aws.amazon.com/acm/latest/userguide/acm-services.html</div></div>
+<div class="ref"><div class="rt">[46] AWS: ACM FAQs(内部 ELB で公開証明書を使える)</div><div class="url">https://aws.amazon.com/certificate-manager/faqs/</div></div>
+<div class="ref"><div class="rt">[47] AWS: ACM エクスポート可能なパブリック証明書(198 日、日本語)</div><div class="url">https://docs.aws.amazon.com/ja_jp/acm/latest/userguide/acm-exportable-certificates.html</div></div>
+<div class="ref"><div class="rt">[48] applelocalization.com(非公式: iOS 26 の SafariServices / CFNetwork ローカライズ文字列の索引)</div><div class="url">https://applelocalization.com/api/ios/26/search/advanced?q=Safari%20can%E2%80%99t%20open%20the%20page&amp;c=key&amp;o=startsWith&amp;l=ja&amp;size=200</div></div>
+<div class="ref"><div class="rt">[49] AWS 料金ページ: ELB / Route 53 / ACM / Private CA</div><div class="url">https://aws.amazon.com/elasticloadbalancing/pricing/<br>https://aws.amazon.com/route53/pricing/<br>https://aws.amazon.com/certificate-manager/pricing/<br>https://aws.amazon.com/private-ca/pricing/</div></div>
+<div class="ref"><div class="rt">[50] AWS 料金ページ: Transit Gateway / VPC / CloudWatch / Direct Connect / VPN</div><div class="url">https://aws.amazon.com/transit-gateway/pricing/<br>https://aws.amazon.com/vpc/pricing/<br>https://aws.amazon.com/cloudwatch/pricing/<br>https://aws.amazon.com/directconnect/pricing/<br>https://aws.amazon.com/vpn/pricing/</div></div>
+<div class="keep"><div class="ref"><div class="rt">[51] AWS Price List API(東京の定価の裏取り。AmazonVPC / AmazonRoute53 / AWSCertificateManager / AmazonCloudWatch も同形式)</div><div class="url">https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/current/ap-northeast-1/index.csv</div></div>
+<p class="small" style="margin-top:14pt">本書は 2026 年 10 月 21 日時点の公式ドキュメント・KB・料金ページを根拠に作成。環境固有の設定(Client Settings の評価順、TGW ルートテーブルの分離方式など)は未確認のため、確率や順位は環境調査前の目安。</p></div>
+</div>
+
+</body>
+</html>

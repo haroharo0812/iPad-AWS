@@ -1,0 +1,15 @@
+<section id="ranking" data-transition="fade" style="background:#F6F7F3;color:#13233A;font-family:'Noto Sans JP', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:12px">
+<h2 style="font-size:56px;font-weight:700;line-height:1.2">要因ランキング: 1〜4 は同率、費用は ALB 化以外 $0</h2>
+<table style="font-size:24px;width:1664px;border:1px solid #D6DAD3">
+<tr style="background:#13233A"><th style="width:7%;color:#F6F7F3;text-align:left">順位</th><th style="width:33%;color:#F6F7F3;text-align:left">要因</th><th style="width:12%;color:#F6F7F3;text-align:left">所在</th><th style="width:24%;color:#F6F7F3;text-align:left">15 分での確認</th><th style="width:24%;color:#F6F7F3;text-align:left">対処</th></tr>
+<tr style="background:#FBECDD"><td>1 (22%)</td><td>VPN プール CIDR の戻り経路が AWS 側に無い(BGP 広告・TGW RT・サブネット RT)</td><td>社内ルータ + AWS</td><td>Traffic ログは allow で受信 0。TGW RT にプール無し</td><td>プールを集約 1 本で BGP 広告、TGW / サブネット RT に反映</td></tr>
+<tr style="background:#E6F0F4"><td>2 (21%)</td><td>GP の Access Route(Include)にアプリ VPC CIDR が無い(iOS は IP ルートのみ)</td><td>GlobalProtect</td><td>gateway の Access Routes。Traffic ログにセッション無し</td><td>iOS 向け config の Include に VPC CIDR と DNS Suffix</td></tr>
+<tr style="background:#FCFCFA"><td>3 (16%)</td><td>SG / NACL(検査 VPC の FW)が社内 LAN だけ許可</td><td>AWS</td><td>SG の 443 送信元。Flow Logs の REJECT</td><td>SG・NACL にプール CIDR(+ ICMP 3/4)</td></tr>
+<tr style="background:#FCFCFA"><td>4 (14%)</td><td>VPN ゾーン→DX ゾーンのポリシー・VR 経路・HIP 条件</td><td>社内 FW</td><td>Traffic ログ deny、policy-match</td><td>ポリシー追加、HIP を OS 別に分離</td></tr>
+<tr style="background:#FCFCFA"><td>5 (12%)</td><td>DNS: iOS の既知制限、Split DNS、.local、PHZ 関連付け</td><td>GP + DNS</td><td>文言「サーバが見つかりません」、53 の宛先</td><td>DNS Suffix / Include / フルトンネル</td></tr>
+<tr style="background:#FCFCFA"><td>6 (9%)</td><td>MDM の Per-App VPN で Safari Domains に FQDN が無い</td><td>iPad / MDM</td><td>プロファイルが applayer か</td><td>Safari Domains に追加 or デバイス VPN</td></tr>
+<tr style="background:#FCFCFA"><td>7 (6%)</td><td>L4 以降: 証明書要件・CA 未配布、PMTUD、Content Filter</td><td>アプリ / MDM</td><td>文言が TLS 系・警告。openssl で確認</td><td>ALB + ACM(約 $24/月)、CA 配布、SG に ICMP</td></tr>
+</table>
+<p style="font-size:24px;line-height:1.3;color:#44505F;width:1664px">確率は 3 名の専門家(Palo Alto / AWS / Apple MDM)の独立診断を統合した事前の目安。1〜4 は誤差内の同率で、プールを想定しない設計なら同時に欠けるため、1 つ直して解消しなくても手順を最後まで進める。文言が「サーバが見つかりません」なら 5 が、MDM が Per-App VPN なら 6 が首位に入れ替わる。</p>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between"><p style="font-size:24px;color:#5C6675">iPad(GlobalProtect)→ AWS Web アプリ接続 調査報告</p><p style="font-size:24px;color:#5C6675">11</p></div>
+</section>

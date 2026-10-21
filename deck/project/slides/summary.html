@@ -1,0 +1,34 @@
+<section id="summary" data-transition="fade" style="background:#F6F7F3;color:#13233A;font-family:'Noto Sans JP', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-size:56px;font-weight:700;line-height:1.2">結論: 差分は「送信元が VPN プール IP」と「iPad 向け設定」だけ</h2>
+<div style="display:flex;gap:32px">
+<div style="width:1000px;display:flex;flex-direction:column;gap:20px">
+<div style="background:#FCFCFA;border:1px solid #D6DAD3;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:30px;font-weight:700;color:#1E6E8C">同率首位(最初に確認)・ GlobalProtect 側: Access Route(Include)にアプリ VPC の CIDR が無い</p>
+<p style="font-size:26px;line-height:1.5;color:#44505F">iOS は IP ベースの Access Route だけで経路が決まる。Include にアプリ VPC の CIDR が無ければ AWS 宛はトンネルに乗らない。OS 別の Client Settings で Windows と違う設定を受けている可能性も高い。</p>
+</div>
+<div style="background:#FCFCFA;border:1px solid #D6DAD3;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:30px;font-weight:700;color:#B85C0E">同率首位 ・ AWS 側 + 社内ルータ: VPN プール CIDR の戻り経路・許可が無い</p>
+<p style="font-size:26px;line-height:1.5;color:#44505F">社内 LAN の CIDR だけを BGP 広告・TGW / VPC ルート・SG に書いていると、送信元がプール IP の iPad だけ応答が戻らない。Palo Alto の Traffic ログが allow なのに受信 0 バイトならここ(FW が source NAT していれば除外)。</p>
+</div>
+<div style="background:#FCFCFA;border:1px solid #D6DAD3;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:30px;font-weight:700;color:#44505F">第 3 ・ 社内 FW / MDM: ゾーン間ポリシー不足、または Per-App VPN の Safari Domains 未登録</p>
+<p style="font-size:26px;line-height:1.5;color:#44505F">Traffic ログが deny なら VPN ゾーン→DX ゾーンのポリシー(HIP 条件含む)。ログ自体が無ければ MDM の Per-App VPN で Safari Domains 未登録、または DNS 失敗。</p>
+</div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:20px">
+<div style="background:#13233A;color:#F6F7F3;border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:8px">
+<p style="font-size:28px;font-weight:700;color:#E8A26A">最短の確定手順(15 分)</p>
+<p style="font-size:24px;line-height:1.5;color:#DCE6EC">PA の CLI で iPad のプール IP と Access Routes を確認し、Traffic ログを送信元 = プール IP で検索。ログ無し = GP / MDM 側、deny = FW ポリシー、allow で応答無し = AWS 側。</p>
+</div>
+<div style="background:#FCFCFA;border:1px solid #D6DAD3;border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:8px">
+<p style="font-size:28px;font-weight:700">追加 AWS 費用(東京)</p>
+<p style="font-size:24px;line-height:1.5;color:#44505F">設定修正のみ: $0 ・ HTTPS を ALB + ACM で統一: 約 $24/月 ・ Resolver endpoint を新設する場合のみ +$182.5/月</p>
+</div>
+<div style="background:#FCFCFA;border:1px solid #D6DAD3;border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:8px">
+<p style="font-size:28px;font-weight:700">最初に撮るもの</p>
+<p style="font-size:24px;line-height:1.5;color:#44505F">Safari のエラー画面。「接続できませんでした」は Safari の実文言に無く、推定は名前解決後の TCP 失敗。文言で DNS / 経路 / TLS を即判別できる。</p>
+</div>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between"><p style="font-size:24px;color:#5C6675">iPad(GlobalProtect)→ AWS Web アプリ接続 調査報告</p><p style="font-size:24px;color:#5C6675">2</p></div>
+</section>

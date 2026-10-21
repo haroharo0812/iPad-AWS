@@ -1,0 +1,32 @@
+<section id="facts" data-transition="fade" style="background:#F6F7F3;color:#13233A;font-family:'Noto Sans JP', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-size:56px;font-weight:700;line-height:1.2">事象と構成: 確認済みの事実と、未確認のまま残っている点</h2>
+<div style="display:flex;gap:32px">
+<div style="flex:1;background:#FCFCFA;border:1px solid #D6DAD3;border-radius:16px;padding:32px 36px;display:flex;flex-direction:column;gap:16px">
+<p style="font-size:30px;font-weight:700;color:#1E6E8C">確認済み(所与)</p>
+<ul style="font-size:26px;line-height:1.5;color:#44505F">
+<li>AWS と社内網は Equinix 経由の Direct Connect。社内 LAN の PC からはアプリに到達できる</li>
+<li>Direct Connect 着地 VPC とアプリ VPC(EC2)は分離し、Transit Gateway で接続</li>
+<li>アプリは EC2 上の Web アプリ。iPad は Safari で URL を開くだけ(専用アプリ無し)</li>
+<li>名前解決: 社内は AD DNS、AWS 内リソースは AD と連携した Route 53</li>
+<li>iPad には GlobalProtect が入り、社内網に VPN 接続中。Safari は「接続できませんでした」</li>
+<li>同じ iPad(VPN 接続中)から社内 PC には到達できる</li>
+<li>iPad から到達できる別アプリがあり、その構成には ACM が含まれる</li>
+</ul>
+</div>
+<div style="flex:1;background:#FCFCFA;border:1px solid #D6DAD3;border-radius:16px;padding:32px 36px;display:flex;flex-direction:column;gap:16px">
+<p style="font-size:30px;font-weight:700;color:#B4432F">未確認(診断の前提として要確認)</p>
+<ul style="font-size:26px;line-height:1.5;color:#44505F">
+<li>Direct Connect の VIF 種別(transit VIF → DXGW → TGW か、private VIF → VGW か)と検査 VPC の有無</li>
+<li>GlobalProtect の gateway がオンプレ PAN-OS か Prisma Access か。iPad に配布中の Client Settings(Access Route / DNS / IP Pool)</li>
+<li>MDM の VPN プロファイル種別(デバイス VPN か Per-App VPN か)と Safari Domains の内容</li>
+<li>Safari のエラー画面の正確な全文(スクリーンショット)</li>
+<li>別アプリの ALB が internal か internet-facing か(VPN を切っても開けるか)</li>
+<li>VPN プール CIDR と、それが BGP で AWS に広告され、SG・ルートに含まれているか</li>
+<li>アプリ URL が http か https か。証明書の発行元(自己署名 / 社内 CA / 公開 CA)</li>
+<li>GlobalProtect 経由の Windows 端末から AWS アプリに届いた実績の有無(無ければ VPN 全体の問題)</li>
+<li>「社内 PC に到達」はどのアプリで、IP 指定か FQDN か。FW が VPN プールを社内 IP に source NAT しているか</li>
+</ul>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between"><p style="font-size:24px;color:#5C6675">iPad(GlobalProtect)→ AWS Web アプリ接続 調査報告</p><p style="font-size:24px;color:#5C6675">3</p></div>
+</section>

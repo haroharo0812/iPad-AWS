@@ -1,0 +1,36 @@
+<section id="conditions" data-transition="fade" style="background:#F6F7F3;color:#13233A;font-family:'Noto Sans JP', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-size:56px;font-weight:700;line-height:1.2">接続が成立する 3 つの条件と、崩れたときの見え方</h2>
+<div style="display:flex;gap:32px">
+<div style="flex:1;background:#FCFCFA;border:1px solid #D6DAD3;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px">
+<x-icon name="Search" style="width:48px;height:48px;color:#1E6E8C"></x-icon>
+<p style="font-size:32px;font-weight:700">① 名前解決</p>
+<p style="font-size:24px;font-weight:700;color:#1E6E8C">必要なもの</p>
+<p style="font-size:24px;line-height:1.5;color:#44505F">iPad が gateway 配布の AD DNS を使い、AD → Route 53 Resolver inbound endpoint → Private Hosted Zone の順で引けること</p>
+<p style="font-size:24px;font-weight:700;color:#1E6E8C">崩れたときの Safari</p>
+<p style="font-size:24px;line-height:1.5;color:#44505F">「ページを開けません。サーバが見つかりません。」</p>
+<p style="font-size:24px;font-weight:700;color:#1E6E8C">本件での見立て</p>
+<p style="font-size:24px;line-height:1.5;color:#44505F">「接続できませんでした」が正確なら DNS は通っている公算。IP 直打ちで開けるかで確定する</p>
+</div>
+<div style="flex:1;background:#FCFCFA;border:2px solid #D9731A;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px">
+<x-icon name="Link" style="width:48px;height:48px;color:#B85C0E"></x-icon>
+<p style="font-size:32px;font-weight:700">② 往復の経路と許可</p>
+<p style="font-size:24px;font-weight:700;color:#B85C0E">必要なもの</p>
+<p style="font-size:24px;line-height:1.5;color:#44505F">GP の Access Route → FW ポリシー → BGP 広告 → TGW / VPC ルート → SG・NACL が、往路と復路の両方で揃うこと</p>
+<p style="font-size:24px;font-weight:700;color:#B85C0E">崩れたときの Safari</p>
+<p style="font-size:24px;line-height:1.5;color:#44505F">「サーバに接続できなかったため、ページを開けません。」(silent drop なら「サーバが応答を停止しています」)</p>
+<p style="font-size:24px;font-weight:700;color:#B85C0E">本件での見立て</p>
+<p style="font-size:24px;line-height:1.5;color:#44505F">最有力。送信元が VPN プール IP であることが社内 PC との唯一の差で、この層の設定はプール CIDR を知らない可能性が高い</p>
+</div>
+<div style="flex:1;background:#FCFCFA;border:1px solid #D6DAD3;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px">
+<x-icon name="Lock" style="width:48px;height:48px;color:#1E6E8C"></x-icon>
+<p style="font-size:32px;font-weight:700">③ TLS の信頼</p>
+<p style="font-size:24px;font-weight:700;color:#1E6E8C">必要なもの</p>
+<p style="font-size:24px;line-height:1.5;color:#44505F">証明書が Apple の要件(SAN、RSA 2048 bit 以上、825 日以内など)を満たし、発行 CA が iPad に信頼されていること</p>
+<p style="font-size:24px;font-weight:700;color:#1E6E8C">崩れたときの Safari</p>
+<p style="font-size:24px;line-height:1.5;color:#44505F">「この接続はプライベートではありません」などの警告ページ(続行できる)</p>
+<p style="font-size:24px;font-weight:700;color:#1E6E8C">本件での見立て</p>
+<p style="font-size:24px;line-height:1.5;color:#44505F">今回の文言とは別系統。ALB + ACM 公開証明書なら Amazon Root CA が iPadOS に標準搭載で、配布は不要</p>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between"><p style="font-size:24px;color:#5C6675">iPad(GlobalProtect)→ AWS Web アプリ接続 調査報告</p><p style="font-size:24px;color:#5C6675">6</p></div>
+</section>

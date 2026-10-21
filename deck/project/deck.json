@@ -1,0 +1,27 @@
+{
+  "v": 4,
+  "createdOnFiles": { "v": 1, "at": "2026-10-21T22:20:00+09:00" },
+  "lists": "css",
+  "title": "iPad→AWS Webアプリ接続 調査報告",
+  "order": [
+    "cover", "summary", "facts",
+    "path-pc", "path-ipad", "conditions",
+    "error-map", "flow", "dns", "return-path", "ranking",
+    "fix-gp", "fix-aws", "fix-mdm", "acm", "target",
+    "cost", "cost-basis", "actions",
+    "refs-1", "refs-2", "refs-3", "refs-4", "refs-5", "refs-6"
+  ],
+  "sections": {
+    "s1": { "description": "結論と、確認済み・未確認の事実を整理する", "start": "cover" },
+    "s2": { "description": "そもそも論: 社内 PC と iPad がそれぞれ AWS に届く仕組みと、接続が成立する 3 条件", "start": "path-pc" },
+    "s3": { "description": "Safari の文言、切り分けフロー、DNS と復路の関門から要因の所在を確定する", "start": "error-map" },
+    "s4": { "description": "GlobalProtect / AWS / MDM それぞれの設定箇所と、ACM を含む推奨構成", "start": "fix-gp" },
+    "s5": { "description": "追加リソースの月額試算と算出根拠、担当別の次のアクション", "start": "cost" },
+    "s6": { "description": "確認した根拠 URL の一覧", "start": "refs-1" }
+  },
+  "faces": {
+    "noto-sans-jp": { "family": "Noto Sans JP", "href": "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" },
+    "jetbrains-mono": { "family": "JetBrains Mono", "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" }
+  },
+  "designSystems": []
+}

@@ -1,3 +1,5 @@
 iphone-report/preview/
 iphone-report/raw.pdf
 __pycache__/
+iphone-report/preview*/
+iphone-report/raw*.pdf

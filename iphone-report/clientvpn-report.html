@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>次善案: AWS Client VPN で iPad から AWS アプリに接続する(iPhone 閲覧用)</title>
+<style>
+@page { size: 420pt 910pt; margin: 26pt 0 30pt 0; @bottom-right { content: counter(page) " / " counter(pages); font-family: "Meiryo", sans-serif; font-size: 9.5pt; color: #5C6675; padding-right: 18pt; } }
+* { box-sizing: border-box; }
+html { background: #F6F7F3; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Meiryo", "Yu Gothic UI", "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif; font-size: 15pt; line-height: 1.6; color: #13233A; background: #F6F7F3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+p { margin: 0 0 6pt 0; }
+ul, ol { margin: 4pt 0 6pt 0; padding-left: 18pt; }
+li { margin: 0 0 4pt 0; }
+b { font-weight: 700; }
+a { color: inherit; text-decoration: none; }
+.page { padding: 0 20pt; break-before: page; }
+.page.first { break-before: auto; }
+.page.cont { break-before: auto; padding-top: 18pt; }
+.keep { break-inside: avoid; }
+h2 { font-size: 16.5pt; margin: 14pt 0 6pt 0; font-weight: 700; color: #13233A; break-after: avoid; page-break-after: avoid; }
+h3 { font-size: 15pt; margin: 8pt 0 4pt 0; font-weight: 700; }
+.cover { background: #13233A; color: #F6F7F3; min-height: 836pt; padding: 48pt 24pt 40pt; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .eyebrow { color: #E8A26A; font-size: 13pt; letter-spacing: 2pt; font-weight: 700; }
+.cover h1 { font-size: 30pt; line-height: 1.35; margin: 14pt 0 16pt; font-weight: 700; }
+.cover .lead { color: #BFD0DC; font-size: 15pt; line-height: 1.7; }
+.cover .meta { color: #8FA3B4; font-size: 12.5pt; line-height: 1.6; }
+header.sec { margin: 0 0 10pt 0; border-bottom: 2pt solid #13233A; padding-bottom: 6pt; break-inside: avoid; break-after: avoid; page-break-after: avoid; }
+header.sec .kicker { font-size: 12pt; color: #1E6E8C; font-weight: 700; letter-spacing: 1pt; }
+header.sec h1 { font-size: 21pt; line-height: 1.35; margin: 2pt 0 0 0; font-weight: 700; }
+.card { background: #FCFCFA; border: 1pt solid #D6DAD3; border-radius: 10pt; padding: 11pt 13pt; margin: 9pt 0; break-inside: avoid; }
+.card .t { font-weight: 700; font-size: 15.5pt; margin-bottom: 4pt; }
+.card .t.teal { color: #1E6E8C; }
+.card .t.orange { color: #B85C0E; }
+.card .t.red { color: #B4432F; }
+.card .t.gray { color: #44505F; }
+.card p, .card li { color: #44505F; }
+.card.dark { background: #13233A; border-color: #13233A; color: #F6F7F3; }
+.card.dark .t { color: #E8A26A; }
+.card.dark p, .card.dark li { color: #DCE6EC; }
+.card.teal { background: #E6F0F4; border-color: #1E6E8C; }
+.card.orange { background: #FBECDD; border-color: #D9731A; }
+.card.gray { background: #ECEEE9; border-color: #5C6675; }
+.k { color: #5C6675; font-size: 13pt; font-weight: 700; }
+.kv { margin: 0 0 4pt 0; }
+.kv .k { display: block; }
+.num { display: inline-block; min-width: 21pt; height: 21pt; border-radius: 50%; background: #13233A; color: #F6F7F3; font-size: 12pt; line-height: 21pt; text-align: center; margin-right: 6pt; font-weight: 700; vertical-align: middle; }
+.flow { margin: 8pt 0; }
+.box { border: 2pt solid #1E6E8C; background: #FCFCFA; border-radius: 8pt; padding: 7pt 10pt; text-align: center; break-inside: avoid; }
+.box .bt { font-weight: 700; }
+.box .bs { color: #44505F; font-size: 13.5pt; line-height: 1.5; }
+.box.aws { border-color: #D9731A; }
+.box.gray { border-color: #5C6675; }
+.box.dark { background: #13233A; border-color: #13233A; color: #F6F7F3; }
+.box.dark .bs { color: #DCE6EC; }
+.box.dashed { border-style: dashed; border-color: #5C6675; }
+.arrow { text-align: center; font-size: 18pt; line-height: 1.1; color: #5C6675; margin: 1pt 0; }
+.arrow.aws { color: #D9731A; }
+.arrow.teal { color: #1E6E8C; }
+.lane { border-radius: 10pt; padding: 10pt 10pt 6pt; margin: 8pt 0; break-inside: avoid; }
+.lane.corp { background: #E6F0F4; }
+.lane.aws { background: #FBECDD; }
+.lane.gray { background: #ECEEE9; }
+.lane .lt { font-weight: 700; font-size: 13.5pt; margin-bottom: 6pt; }
+.lane.corp .lt { color: #1E6E8C; }
+.lane.aws .lt { color: #B85C0E; }
+.lane.gray .lt { color: #44505F; }
+.code { font-family: Consolas, "Courier New", monospace; font-size: 12.5pt; background: #13233A; color: #DCE6EC; padding: 8pt 10pt; border-radius: 6pt; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; margin: 6pt 0; line-height: 1.5; }
+.mono { font-family: Consolas, "Courier New", monospace; font-size: 13pt; word-break: normal; overflow-wrap: anywhere; }
+.url { font-family: Consolas, "Courier New", monospace; font-size: 12pt; color: #1E6E8C; word-break: break-all; line-height: 1.45; }
+.ref { margin: 0 0 10pt 0; break-inside: avoid; }
+.ref .rt { font-weight: 700; font-size: 14pt; line-height: 1.45; }
+.note { font-size: 13.5pt; color: #44505F; background: #ECEEE9; border-radius: 8pt; padding: 8pt 11pt; margin: 8pt 0; break-inside: avoid; }
+.big { font-size: 24pt; font-weight: 700; line-height: 1.2; }
+.small { font-size: 13pt; color: #5C6675; }
+.toc { font-size: 13.5pt; line-height: 1.45; padding-left: 22pt; margin-top: 4pt; }
+.toc li { margin: 0 0 2pt 0; }
+.step { background: #13233A; color: #F6F7F3; border-radius: 8pt; padding: 8pt 11pt; margin: 10pt 0 6pt; break-inside: avoid; }
+.step .bs { color: #DCE6EC; font-size: 13.5pt; }
+.step .mono { color: #E8A26A; }
+table.t { width: 100%; border-collapse: collapse; font-size: 13.5pt; margin: 6pt 0; break-inside: avoid; }
+table.t th, table.t td { border: 1pt solid #D6DAD3; padding: 5pt 7pt; text-align: left; vertical-align: top; }
+table.t th { background: #13233A; color: #F6F7F3; font-weight: 700; }
+table.t td.n { text-align: right; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- 1. 表紙 -->
+<div class="page first" id="sec-01">
+<div class="cover">
+<div>
+<div class="eyebrow">次善案 ・ 2026 年 10 月 21 日</div>
+<h1>AWS Client VPN で iPad から AWS 上の Web アプリに接続する(想定構成・手順・費用)</h1>
+<p class="lead">GlobalProtect・Direct Connect・Transit Gateway を変更せず、「とりあえず見られる」ことを最優先した代替案。構成図(想定)、構築手順(想定)、コスト(想定)、そして Client VPN とは何かを分かりやすく整理する。</p>
+</div>
+<div class="meta">
+<p>対象: iPad Air 13 / Safari ・ リージョン: 東京(ap-northeast-1)・ 料金: USD 税抜、730 時間/月 ・ 根拠: AWS 公式ドキュメント、AWS Price List API、OpenVPN / Apple 公式資料(巻末)</p>
+<p>本 PDF は iPhone の縦画面で読めるように 1 ページ 1 トピックで構成。「想定」と付く数値・設定は、環境固有の値(VPC CIDR など)が未確認のため仮置きしたもの。</p>
+</div>
+</div>
+</div>
+
+<!-- 目次 -->
+<div class="page">
+<header class="sec"><div class="kicker">目次</div><h1>構成</h1></header>
+<p class="small">凡例: 青 = 端末 / 社内側、橙 = AWS 側、黒 = 手順・コマンド。目次の項目をタップすると該当ページへ移動できる(PDF のしおりにも同じ構成を収録)。</p>
+<ol class="toc">
+<li><a href="#sec-01">表紙</a></li>
+<li><a href="#sec-02">位置づけと前提(想定): なぜ次善案になるか、何を変えないか</a></li>
+<li><a href="#sec-03">構成図(想定): iPad → インターネット → Client VPN → EC2</a></li>
+<li><a href="#sec-04">構築手順(想定): 証明書 → エンドポイント → 配布 → iPad 設定 → 運用</a></li>
+<li><a href="#sec-05">コスト(想定・東京): 単価、2 つのシナリオ、下げ方</a></li>
+<li><a href="#sec-06">Client VPN とは何か: 仕組み、用語、GlobalProtect との違い、注意点</a></li>
+<li><a href="#sec-07">参考 URL</a></li>
+</ol>
+</div>
+
+<!-- 2. 位置づけと前提 -->
+<div class="page" id="sec-02">
+<header class="sec"><div class="kicker">02 / 07 ・ 位置づけと前提(想定)</div><h1>なぜ次善案になるか、何を変えないか</h1></header>
+<div class="card dark"><div class="t">一言でいうと</div>
+<p>iPad を「社内網経由」ではなく「インターネットから AWS に直接」入れる案。AWS が運用する VPN の受け口(Client VPN)をアプリ VPC の中に作り、iPad は OpenVPN 互換アプリでそこへつなぐ。社内の GlobalProtect、Direct Connect、Transit Gateway、社内 FW には手を入れない。</p></div>
+<div class="card teal"><div class="t teal">変えないもの</div>
+<ul>
+<li>GlobalProtect の設定(Access Route、DNS、ゾーン間ポリシー)</li>
+<li>Direct Connect の BGP 広告、Transit Gateway のルートテーブル</li>
+<li>社内 AD DNS と Route 53 の連携(条件付きフォワーダ、Resolver endpoint)</li>
+</ul></div>
+<div class="card orange"><div class="t orange">新しく作るもの(すべて AWS 側、アプリ VPC の中)</div>
+<ul>
+<li>Client VPN エンドポイント(東京、相互認証、split tunnel 有効)</li>
+<li>アプリ VPC のプライベートサブネット 1 つへの関連付け(冗長化するなら 2 AZ)</li>
+<li>認可ルール、専用セキュリティグループ、EC2 側 SG の許可 1 行</li>
+<li>証明書(自前 CA)と iPad 用の設定ファイル(.ovpn)</li>
+</ul></div>
+<div class="card"><div class="t">速度・コスト優先で割り切る点(品質面の妥協)</div>
+<ul>
+<li>認証は端末証明書のみ(相互認証)。ユーザー名・パスワードや SAML は使わない(iPad では SAML 自体が使えない)</li>
+<li>サブネット関連付けは 1 AZ から始める(AWS 推奨は 2 AZ)</li>
+<li>iPad では GlobalProtect を切断してから Client VPN に接続する(iPadOS は企業 VPN を同時に 1 つしか有効化できない)。接続中は社内リソースには届かない</li>
+<li>接続していなくてもエンドポイントの関連付けに時間課金が発生する(1 サブネットで約 $113/月)</li>
+</ul></div>
+<div class="card"><div class="t">前提(想定値。実環境で差し替える)</div>
+<ul>
+<li>アプリ VPC: 例 10.20.0.0/16(東京)。EC2 はプライベートサブネットにあり、HTTPS(443)または HTTP(80)で待ち受け</li>
+<li>Client VPN 用に /27 以上・空き IP 20 以上のプライベートサブネットを確保できる</li>
+<li>Route 53 Private Hosted Zone はアプリ VPC に関連付け済み(VPC の DNS 属性は有効)</li>
+<li>iPad に App Store の OpenVPN Connect を入れられる(MDM 配布または手動)。GlobalProtect が MDM で Always-On 強制されていない</li>
+<li>利用者は 5〜20 名、1 日 2〜8 時間、平日 21 日</li>
+</ul></div>
+</div>
+
+<!-- 3. 構成図 -->
+<div class="page" id="sec-03">
+<header class="sec"><div class="kicker">03 / 07 ・ 構成図(想定)</div><h1>iPad → インターネット → Client VPN → EC2</h1></header>
+<h2>データ経路</h2>
+<div class="lane corp"><div class="lt">端末側</div>
+<div class="flow">
+<div class="box"><div class="bt">iPad / Safari + OpenVPN Connect</div><div class="bs">.ovpn(端末証明書入り)で接続。GlobalProtect は切断しておく</div></div>
+<div class="arrow teal">↕</div>
+<div class="box gray"><div class="bt">Wi-Fi / LTE(インターネット)</div><div class="bs">TLS 暗号化トンネル(UDP 443)。宛先は endpoint の公開 DNS 名</div></div>
+</div></div>
+<div class="arrow aws">↕</div>
+<div class="lane aws"><div class="lt">AWS 東京リージョン ・ アプリ VPC(例 10.20.0.0/16)</div>
+<div class="flow">
+<div class="box aws"><div class="bt">Client VPN エンドポイント</div><div class="bs">相互認証(証明書)・split tunnel 有効・クライアント CIDR 例 10.255.0.0/22</div></div>
+<div class="arrow aws">↕</div>
+<div class="box aws"><div class="bt">関連付けサブネットの ENI(プライベートサブネット、1 AZ)</div><div class="bs">送信元 IP はここで ENI の IP に変換(SNAT)。専用 SG を適用</div></div>
+<div class="arrow aws">↕</div>
+<div class="box aws"><div class="bt">EC2(Web アプリ)</div><div class="bs">SG: Client VPN 専用 SG からの 443 / 80 を許可する 1 行を追加</div></div>
+</div></div>
+<div class="note">SNAT により EC2 から見た送信元は「VPC 内の ENI の IP」になるため、クライアント CIDR の戻り経路を VPC や Transit Gateway に追加する必要がない。これが「既存ネットワークを触らない」理由。</div>
+<div class="keep"><h2>名前解決</h2>
+<div class="flow">
+<div class="box"><div class="bt">iPad(OpenVPN Connect)</div><div class="bs">endpoint が配布する DNS サーバ = VPC の Route 53 Resolver(VPC CIDR +2、例 10.20.0.2)</div></div>
+<div class="arrow aws">↓</div>
+<div class="box aws"><div class="bt">Route 53 Resolver(VPC 内)</div><div class="bs">トンネル経由で到達(VPC CIDR のルートが自動で配布される)</div></div>
+<div class="arrow aws">↓</div>
+<div class="box aws"><div class="bt">Private Hosted Zone</div><div class="bs">アプリ名 → EC2 の IP。接続中は iPad の全 DNS がここを向く(公開名も解決できる)</div></div>
+</div></div>
+<div class="lane gray"><div class="lt">変更しない既存経路(参考)</div>
+<p class="small">GlobalProtect → 社内網 → Direct Connect → Transit Gateway → アプリ VPC。本案はこの経路を使わないため、社内側の調査・修正と並行して独立に構築できる。</p></div>
+<h2>主要パラメータ(想定値)</h2>
+<table class="t">
+<tr><th style="width:38%">項目</th><th>想定値</th></tr>
+<tr><td>リージョン / VPC</td><td>ap-northeast-1 / アプリ VPC(EC2 と同じ VPC)</td></tr>
+<tr><td>クライアント CIDR</td><td>10.255.0.0/22(VPC・ルートと重複しない /22〜/12。作成後は変更不可)</td></tr>
+<tr><td>認証</td><td>相互認証(自前 CA の端末証明書)。作成後は変更不可</td></tr>
+<tr><td>プロトコル / ポート</td><td>UDP / 443(UDP が通らない回線なら TCP。作成後は変更不可)</td></tr>
+<tr><td>split tunnel</td><td>有効(アプリ VPC 宛だけトンネル。0.0.0.0/0 は入れない)</td></tr>
+<tr><td>DNS サーバ</td><td>VPC CIDR +2(例 10.20.0.2)。最大 2 つ指定可</td></tr>
+<tr><td>関連付け</td><td>プライベートサブネット ×1(/27 以上、空き 20 IP)。冗長化は別 AZ にもう 1 つ</td></tr>
+<tr><td>認可ルール</td><td>宛先 = アプリ VPC CIDR(または EC2 のサブネット)、全ユーザー許可</td></tr>
+<tr><td>セキュリティグループ</td><td>Client VPN 専用 SG を新規作成(default SG は使わない)</td></tr>
+<tr><td>接続ログ</td><td>CloudWatch Logs に有効化(証明書の CN と端末 IP が残る)</td></tr>
+<tr><td>セッション</td><td>タイムアウト 24 時間(既定)</td></tr>
+</table>
+</div>
+
+<!-- 4. 構築手順 -->
+<div class="page" id="sec-04">
+<header class="sec"><div class="kicker">04 / 07 ・ 構築手順(想定)</div><h1>証明書 → エンドポイント → 配布 → iPad 設定 → 運用</h1></header>
+<p class="small">所要時間の目安(想定): AWS 側 1〜2 時間、証明書と配布 1 時間、iPad 側 1 台 10 分。合計で半日程度。公式の「Access a VPC」シナリオ(単一 VPC 向け推奨構成)に沿う。</p>
+<div class="step"><div class="bt"><span class="num">1</span>前提の確認(15 分)</div><div class="bs">アプリ VPC の CIDR、EC2 のサブネットと SG、Private Hosted Zone の関連付け、VPC の DNS 属性(enableDnsSupport / enableDnsHostnames = true)、Client VPN 用サブネット(/27 以上)、iPad に OpenVPN Connect を入れられるか(MDM)、GlobalProtect を切断できるか</div></div>
+<div class="step"><div class="bt"><span class="num">2</span>証明書の作成(easy-rsa、30 分)</div><div class="bs">管理用 PC(Linux / macOS)で自前 CA、サーバ証明書、端末ごとのクライアント証明書を作る</div></div>
+<div class="code">git clone https://github.com/OpenVPN/easy-rsa.git
+cd easy-rsa/easyrsa3
+./easyrsa init-pki
+./easyrsa build-ca nopass
+./easyrsa --san=DNS:server build-server-full server nopass
+./easyrsa build-client-full ipad01.example.co.jp nopass
+# 端末ごとに build-client-full を繰り返す(ipad02…)</div>
+<div class="step"><div class="bt"><span class="num">3</span>サーバ証明書を ACM にインポート(東京、5 分)</div><div class="bs">endpoint と同じリージョンの ACM に登録する。同じ CA で発行したクライアント証明書は ACM への登録不要(サーバ証明書の ARN を流用できる)</div></div>
+<div class="code">aws acm import-certificate --region ap-northeast-1 \
+  --certificate fileb://pki/issued/server.crt \
+  --private-key fileb://pki/private/server.key \
+  --certificate-chain fileb://pki/ca.crt</div>
+<div class="step"><div class="bt"><span class="num">4</span>専用セキュリティグループの作成(5 分)</div><div class="bs">アプリ VPC に Client VPN 専用 SG を作る(インバウンドは不要、アウトバウンドは既定の全許可でよい)。EC2 の SG に「送信元 = この SG、443 / 80」を 1 行追加</div></div>
+<div class="step"><div class="bt"><span class="num">5</span>Client VPN エンドポイントの作成(VPC コンソール、15 分)</div><div class="bs">Standard セットアップで次を指定。クライアント CIDR・認証方式・プロトコルは後から変更できないので最初に決める</div></div>
+<div class="card"><ul>
+<li>Client IPv4 CIDR: 10.255.0.0/22(想定)</li>
+<li>Server certificate ARN: 手順 3 の ARN ・ 認証: Use mutual authentication、Client certificate ARN も同じ ARN</li>
+<li>Connection logging: 有効、ロググループを事前作成して指定</li>
+<li>DNS Server 1: VPC CIDR +2(例 10.20.0.2)</li>
+<li>Transport protocol: UDP ・ VPN port: 443 ・ Enable split-tunnel: オン</li>
+<li>VPC: アプリ VPC ・ Security Group: 手順 4 の専用 SG ・ Session timeout: 24 時間</li>
+</ul></div>
+<div class="step"><div class="bt"><span class="num">6</span>ターゲットネットワークの関連付け(10 分)</div><div class="bs">Target network associations → Associate で、アプリ VPC のプライベートサブネット 1 つを選ぶ。状態が available になり、VPC CIDR のルートが自動で追加される。冗長化するなら別 AZ のサブネットをもう 1 つ(費用は 2 倍)</div></div>
+<div class="step"><div class="bt"><span class="num">7</span>認可ルールの追加(5 分)</div><div class="bs">Authorization rules → Add: 宛先 = アプリ VPC CIDR(絞るなら EC2 のサブネット CIDR)、Allow access to all users。既定は全拒否なので、これが無いと何にも届かない。0.0.0.0/0 は追加しない</div></div>
+<div class="step"><div class="bt"><span class="num">8</span>設定ファイル(.ovpn)の作成と配布(30 分)</div><div class="bs">Download client configuration で .ovpn を取得し、端末ごとの証明書と鍵をインライン追記して配る(iPad ではファイルパス参照が扱いにくいためインライン一択)</div></div>
+<div class="code">aws ec2 export-client-vpn-client-configuration \
+  --client-vpn-endpoint-id cvpn-endpoint-xxxx \
+  --region ap-northeast-1 --output text > ipad01.ovpn
+# ipad01.ovpn の末尾に追記:
+&lt;cert&gt;
+(pki/issued/ipad01.example.co.jp.crt の内容)
+&lt;/cert&gt;
+&lt;key&gt;
+(pki/private/ipad01.example.co.jp.key の内容)
+&lt;/key&gt;</div>
+<p class="small">配布方法: MDM(Intune / Jamf)の App Configuration で OpenVPN Connect にプロファイル本文を自動投入、または iCloud / ファイル共有で手動インポート。ファイルは UTF-8・256 KB 未満。端末ごとに別の .ovpn を作る。</p>
+<div class="keep"><div class="step"><div class="bt"><span class="num">9</span>iPad 側の設定(1 台 10 分)</div><div class="bs">利用者向けの手順はこの 6 つ</div></div>
+<div class="card"><ol>
+<li>App Store から OpenVPN Connect をインストール(MDM 配布でも可)</li>
+<li>受け取った .ovpn を OpenVPN Connect で開く(Import Profile)</li>
+<li>「VPN 構成を追加」のダイアログを許可する</li>
+<li>GlobalProtect を切断する(iPadOS は企業 VPN を同時に 1 つしか有効化できない)</li>
+<li>OpenVPN Connect で Connect。接続後に Safari で https://app.example.co.jp/ を開く</li>
+<li>使い終わったら Disconnect(接続時間課金を止める)。必要なら GlobalProtect に戻す</li>
+</ol></div></div>
+<div class="step"><div class="bt"><span class="num">10</span>動作確認(15 分)</div><div class="bs">(a) OpenVPN Connect が Connected になる、(b) Safari でアプリが開く、(c) CloudWatch Logs に接続ログ(common-name = 端末名)が出る、(d) EC2 のアクセスログの送信元が関連付けサブネットの ENI の IP になっている</div></div>
+<div class="step"><div class="bt"><span class="num">11</span>運用(継続)</div><div class="bs">紛失・退職時は easy-rsa で revoke → gen-crl → 生成した crl.pem をエンドポイントにインポート。CRL が期限切れになると全員つながらなくなるので有効期限を管理する。接続ログは CloudWatch Logs で確認(相互認証の失敗は記録されない点に注意)</div></div>
+<div class="step"><div class="bt"><span class="num">12</span>費用を止める / 撤去する</div><div class="bs">使わない期間はサブネットの関連付けを解除すれば時間課金が止まる(エンドポイント自体は残せる)。撤去はエンドポイント削除、SG と ACM の証明書を削除。設定変更の反映には最大 4 時間かかることがある</div></div>
+<div class="card red"><div class="t red">つまずきやすい点</div>
+<ul>
+<li>endpoint の DNS 名は ping できない(remote-random-hostname の仕様)。接続できないときは .ovpn の remote 行の先頭にランダム文字列を付けて再試行</li>
+<li>クライアント CIDR が VPC と重複していると作れない。/22 より小さい指定は不可</li>
+<li>認可ルールを忘れると接続はできるのにアプリに届かない</li>
+<li>UDP 443 が通らない Wi-Fi では TCP 443 のエンドポイントが必要(作り直し)</li>
+<li>MDM で GlobalProtect が Always-On 強制だと切替できない。MDM 担当に確認</li>
+</ul></div>
+</div>
+
+<!-- 5. コスト -->
+<div class="page" id="sec-05">
+<header class="sec"><div class="kicker">05 / 07 ・ コスト(想定・東京)</div><h1>単価、2 つのシナリオ、下げ方</h1></header>
+<h2>単価(東京リージョン、USD 税抜)</h2>
+<table class="t">
+<tr><th style="width:46%">項目</th><th>単価</th><th style="width:26%">月額換算</th></tr>
+<tr><td>エンドポイントの関連付け(サブネット 1 つ)</td><td>$0.15 / 時</td><td class="n">$109.50</td></tr>
+<tr><td>接続(端末 1 台が接続中の時間)</td><td>$0.05 / 接続・時</td><td class="n">利用時間次第</td></tr>
+<tr><td>パブリック IPv4(VPC に IGW がある場合、ENI の EIP)</td><td>$0.005 / 時</td><td class="n">$3.65</td></tr>
+<tr><td>データ転送 OUT(AWS → iPad、最初の 10 TB)</td><td>$0.114 / GB</td><td class="n">10 GB で $1.14</td></tr>
+<tr><td>データ転送 IN(iPad → AWS)</td><td>$0</td><td class="n">$0</td></tr>
+<tr><td>接続ログ(CloudWatch Logs 取り込み + 保存)</td><td>$0.76 / GB + $0.033 / GB-月</td><td class="n">1 GB で $0.79</td></tr>
+<tr><td>証明書(ACM へのインポート、自前 CA)</td><td>料金項目なし</td><td class="n">$0</td></tr>
+<tr><td>Route 53 Private Hosted Zone の照会</td><td>$0</td><td class="n">$0</td></tr>
+</table>
+<p class="small">米国リージョンの料金ページの例($0.10/時)は東京には当てはまらない。東京の単価は AWS Price List API(AmazonVPC 2026-10-16、AWSDataTransfer 2026-06-01、AmazonCloudWatch 2026-10-07 発行)で確認。</p>
+<div class="keep"><h2>シナリオ A(最小): 1 サブネット、5 名 × 2 時間 × 21 日</h2>
+<div class="code">関連付け 0.15 × 730            = 109.50
+パブリック IPv4 0.005 × 730     =   3.65
+接続 5 × 2 × 21 = 210 時間 × 0.05 =  10.50
+データ転送 OUT 10 GB × 0.114     =   1.14
+接続ログ 1 GB                    =   0.79
+合計                             = 125.58 USD / 月
+(転送 50 GB なら 130.14、固定費は 113.15)</div></div>
+<div class="keep"><h2>シナリオ B(標準): 2 サブネット(2 AZ)、20 名 × 8 時間 × 21 日</h2>
+<div class="code">関連付け 0.15 × 2 × 730        = 219.00
+パブリック IPv4 0.005 × 2 × 730 =   7.30
+接続 20 × 8 × 21 = 3,360 時間 × 0.05 = 168.00
+データ転送 OUT 10 GB × 0.114     =   1.14
+接続ログ 1 GB                    =   0.79
+合計                             = 396.23 USD / 月
+(転送 50 GB なら 400.79、固定費は 226.30)</div></div>
+<div class="card teal"><div class="t teal">A. 最小構成</div><p class="big">約 $126 / 月</p><p>固定費 $113.15 + 利用に応じた変動費</p></div>
+<div class="card orange"><div class="t orange">B. 標準構成(2 AZ、常用)</div><p class="big">約 $396 / 月</p><p>接続時間が最大の変動要素</p></div>
+<div class="card"><div class="t">費用を下げる・増やさないコツ</div>
+<ul>
+<li>使い終わったら切断する運用にする(20 名 × 2 時間 × 21 日なら接続料は $42.00)</li>
+<li>split tunnel を有効にして AWS 宛だけトンネルに通す(データ転送 OUT が減る)</li>
+<li>使わない期間はサブネットの関連付けを解除する(固定費が止まる)</li>
+<li>相互認証にする。AD 認証にすると AD Connector(Small)が +$58.40/月(東京 $0.08/時)</li>
+<li>エンドポイントをアプリ VPC に置く。別 VPC に置くと Resolver endpoint(+$182.50/月)や経路設定が増える</li>
+<li>アカウントのデータ転送 OUT 無料枠(月 100 GB)と CloudWatch 無料枠(5 GB)が残っていれば転送・ログ分は実質 $0</li>
+</ul></div>
+<div class="card gray"><div class="t gray">参考: 他の選択肢との比較(前回の調査報告より)</div>
+<ul>
+<li>GlobalProtect / AWS 側の設定修正で本来の経路を直す: 追加費用 $0(診断の一時費用 約 $17)</li>
+<li>ALB + ACM 公開証明書で HTTPS を揃える: 約 $24.08/月</li>
+<li>Client VPN(本案): 約 $126〜$396/月。既存ネットワークを触らずに済む代わりに固定費が乗る</li>
+</ul></div>
+</div>
+
+<!-- 6. Client VPN とは -->
+<div class="page" id="sec-06">
+<header class="sec"><div class="kicker">06 / 07 ・ Client VPN とは何か</div><h1>仕組み、用語、GlobalProtect との違い、注意点</h1></header>
+<div class="card dark"><div class="t">ひとことで</div>
+<p>AWS が運用してくれる「VPN の受け口(サーバ)」。社内に VPN 機器を置く代わりに、AWS の VPC の中に受け口を作り、端末は OpenVPN 互換のアプリでインターネット越しに暗号化トンネルを張って VPC 内のサーバに届く。サーバの構築・パッチ・冗長化は AWS 側で、利用者は「時間」で料金を払う。</p></div>
+<h2>動きを 4 コマで</h2>
+<div class="flow">
+<div class="box"><div class="bt">1. 端末が名乗る</div><div class="bs">OpenVPN Connect が endpoint の公開 DNS 名に TLS で接続し、端末証明書(合鍵)を提示する</div></div>
+<div class="arrow">↓</div>
+<div class="box aws"><div class="bt">2. AWS が受け入れる</div><div class="bs">endpoint が証明書を検証し、端末にクライアント CIDR から IP を割り当て、split tunnel ならアプリ VPC 宛のルートと DNS サーバを配る</div></div>
+<div class="arrow">↓</div>
+<div class="box aws"><div class="bt">3. VPC の中から出ていく</div><div class="bs">端末の通信は関連付けサブネットの ENI から VPC に入る。送信元 IP は ENI の IP に変換(SNAT)。認可ルールと SG で許可された宛先だけに届く</div></div>
+<div class="arrow">↓</div>
+<div class="box aws"><div class="bt">4. 戻りは ENI 宛</div><div class="bs">EC2 の応答は ENI へ戻り、トンネルで端末へ。VPC や TGW に端末向けの戻り経路は要らない</div></div>
+</div>
+<h2>用語(設定画面に出てくる順)</h2>
+<table class="t">
+<tr><th style="width:40%">用語</th><th>意味</th></tr>
+<tr><td>Client VPN endpoint</td><td>VPN の受け口。全セッションの終端。公開 DNS 名を持つ</td></tr>
+<tr><td>Client CIDR</td><td>接続した端末に配る IP の範囲(/22〜/12)。VPC と重複不可、作成後変更不可</td></tr>
+<tr><td>Target network association</td><td>受け口と VPC のサブネットを結ぶ設定。サブネットに ENI ができ、ここが時間課金の単位</td></tr>
+<tr><td>Authorization rule</td><td>どの宛先ネットワークに届かせるかの許可。既定は全拒否、許可のみ作れる</td></tr>
+<tr><td>Route table(endpoint)</td><td>トンネルに流す宛先。関連付け時に VPC CIDR が自動追加。split tunnel ではこれが端末に配られる</td></tr>
+<tr><td>Security group</td><td>ENI に付く SG。EC2 側はこの SG を送信元として許可する</td></tr>
+<tr><td>Split tunnel</td><td>有効にすると AWS 宛だけトンネル、それ以外は端末の通常回線</td></tr>
+<tr><td>DNS servers</td><td>端末に配る DNS。VPC の +2 を指定すると Private Hosted Zone が引ける</td></tr>
+<tr><td>Connection logging</td><td>接続・切断のログを CloudWatch Logs へ(任意)</td></tr>
+</table>
+<h2>認証方式と iPad での可否</h2>
+<table class="t">
+<tr><th style="width:34%">方式</th><th>内容</th><th style="width:22%">iPad(OpenVPN Connect)</th></tr>
+<tr><td>相互認証(証明書)</td><td>端末ごとの証明書で認証。追加サービス不要。失効は CRL</td><td>可(本案の採用方式)</td></tr>
+<tr><td>Active Directory</td><td>ユーザー名 / パスワード。AWS Directory Service(AD Connector)が必要。MFA 対応</td><td>可(+$58.40/月、社内 AD への経路が必要)</td></tr>
+<tr><td>SAML(SSO)</td><td>Entra ID 等でシングルサインオン</td><td>不可(AWS 製クライアント専用。iPad 版は無い)</td></tr>
+</table>
+<h2>GlobalProtect(現行)との違い</h2>
+<div class="card teal"><div class="t teal">GlobalProtect(社内 Palo Alto)</div><ul>
+<li>入口は社内 FW。社内 LAN と同じ扱いで社内リソース・AWS の両方に届く(届くように設定されていれば)</li>
+<li>AWS に届くには社内→DX→TGW→VPC の往復経路と許可が揃う必要がある(今回の調査対象)</li>
+<li>費用は既存ライセンス内。MDM と Client Settings で端末を集中管理</li>
+</ul></div>
+<div class="card orange"><div class="t orange">Client VPN(本案)</div><ul>
+<li>入口は AWS。アプリ VPC の中に直接入るので社内経路に依存しない</li>
+<li>接続中は(split tunnel のため)AWS 宛以外は通常回線。社内リソースには届かない</li>
+<li>費用は時間課金(関連付け + 接続)。証明書の配布・失効を自分たちで運用</li>
+<li>iPadOS では GlobalProtect と同時に使えない(企業 VPN は同時に 1 つ)</li>
+</ul></div>
+<h2>知っておくべき制限・注意</h2>
+<div class="card"><ul>
+<li>作成後に変更できないもの: クライアント CIDR、認証方式、クライアント証明書、UDP / TCP。間違えると作り直し</li>
+<li>設定変更(ルート、認可、DNS、証明書、ポート)は既存接続をリセットし、反映に最大 4 時間かかることがある</li>
+<li>接続ゼロでもサブネット関連付けの時間課金は発生する</li>
+<li>1 接続あたりの帯域の目安は 50 Mbps(環境で変動)。Web アプリ閲覧には十分</li>
+<li>AWS 製クライアントは Windows / macOS / Ubuntu のみ。iPad は App Store の OpenVPN Connect を使う</li>
+<li>CRL(失効リスト)が期限切れになると全員接続不能。相互認証の失敗はログに残らない</li>
+<li>VPC に IGW があると ENI に EIP が付きパブリック IPv4 料金が発生する</li>
+<li>Transit Gateway に直接アタッチする方式もあるが、SNAT されず各 VPC に戻り経路が必要になるため本案では採らない</li>
+</ul></div>
+</div>
+
+<!-- 7. 参考 URL -->
+<div class="page" id="sec-07">
+<header class="sec"><div class="kicker">07 / 07 ・ 参考 URL</div><h1>根拠とした公式資料(2026 年 10 月 21 日取得)</h1></header>
+<h2>AWS Client VPN 管理者ガイド</h2>
+<div class="ref"><div class="rt">[1] What is AWS Client VPN?(構成要素、SNAT、料金の考え方)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/what-is.html</div></div>
+<div class="ref"><div class="rt">[2] Create an AWS Client VPN endpoint(クライアント CIDR /22〜/12、各設定項目)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/cvpn-working-endpoint-create.html</div></div>
+<div class="ref"><div class="rt">[3] Target networks(/27 以上、空き 20 IP、2 AZ 推奨)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/cvpn-working-target.html</div></div>
+<div class="ref"><div class="rt">[4] Client authorization(SG の扱い、EC2 側 SG の許可)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/client-authorization.html</div></div>
+<div class="ref"><div class="rt">[5] Authorization rules(既定は全拒否、許可のみ)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/cvpn-working-rules.html</div></div>
+<div class="ref"><div class="rt">[6] Split-tunnel on Client VPN endpoints</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/split-tunnel-vpn.html</div></div>
+<div class="ref"><div class="rt">[7] How AWS Client VPN works(Access a VPC シナリオ、制限事項)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/how-it-works.html</div></div>
+<div class="ref"><div class="rt">[8] Transit Gateway integration with Client VPN(SNAT されない、戻り経路が必要)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/cvpn-tgw.html</div></div>
+<div class="ref"><div class="rt">[9] Client VPN endpoints(作成後に変更できない項目、反映まで最大 4 時間)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/cvpn-working-endpoints.html</div></div>
+<div class="ref"><div class="rt">[10] Client VPN quotas(エンドポイント 5/リージョン、同時接続数など)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/limits.html</div></div>
+<div class="ref"><div class="rt">[11] Best practices(帯域 50 Mbps の目安、CIDR は必要数の 2 倍)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/what-is-best-practices.html</div></div>
+<div class="ref"><div class="rt">[12] Getting started(easy-rsa から接続までの公式手順)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/cvpn-getting-started.html</div></div>
+<div class="ref"><div class="rt">[13] Mutual authentication(証明書要件、端末ごとの証明書)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/mutual.html</div></div>
+<div class="ref"><div class="rt">[14] Enable mutual authentication(easy-rsa コマンド、ACM インポート)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/client-auth-mutual-enable.html</div></div>
+<div class="ref"><div class="rt">[15] Add the client certificate and key to the configuration file(インライン記述)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/add-config-file-cert-key.html</div></div>
+<div class="ref"><div class="rt">[16] Export the client configuration file / remote-random-hostname</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/cvpn-working-endpoint-export.html</div></div>
+<div class="ref"><div class="rt">[17] Troubleshooting: Unable to resolve the Client VPN endpoint DNS name</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/resolve-host-name.html</div></div>
+<div class="ref"><div class="rt">[18] Troubleshooting: Clients can't access a peered VPC, S3, or the internet(VPC DNS .2)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/no-internet-access.html</div></div>
+<div class="ref"><div class="rt">[19] Connection logging(ログ項目、相互認証の失敗は記録されない)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/connection-logging.html</div></div>
+<div class="ref"><div class="rt">[20] Active Directory authentication(AD Connector が必要)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/ad.html</div></div>
+<div class="ref"><div class="rt">[21] SAML 2.0-based federated authentication(AWS 製クライアント必須)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/federated-authentication.html</div></div>
+<div class="ref"><div class="rt">[22] API: CreateClientVpnEndpoint(DnsServers 未指定時は端末の DNS を使用)</div><div class="url">https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateClientVpnEndpoint.html</div></div>
+<h2>AWS Client VPN ユーザーガイド / FAQ / VPC</h2>
+<div class="ref"><div class="rt">[23] Client VPN connections on Android and iOS(OpenVPN アプリで接続、SAML 不可)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-user/android.html</div></div>
+<div class="ref"><div class="rt">[24] Connect using an AWS provided client(Windows / macOS / Ubuntu のみ)</div><div class="url">https://docs.aws.amazon.com/vpn/latest/clientvpn-user/connect-aws-client-vpn-connect.html</div></div>
+<div class="ref"><div class="rt">[25] AWS VPN FAQs(クライアントの対応 OS、OpenVPN クライアントの混在)</div><div class="url">https://aws.amazon.com/vpn/faqs/</div></div>
+<div class="ref"><div class="rt">[26] Understanding Amazon DNS(VPC CIDR +2 の Resolver、Private Hosted Zone の要件)</div><div class="url">https://docs.aws.amazon.com/vpc/latest/userguide/AmazonDNS-concepts.html</div></div>
+<div class="ref"><div class="rt">[27] AD Connector prerequisites(2 サブネット、社内 AD への到達性)</div><div class="url">https://docs.aws.amazon.com/directoryservice/latest/admin-guide/ad_connector_getting_started.html</div></div>
+<h2>OpenVPN Connect(iOS)/ Apple</h2>
+<div class="ref"><div class="rt">[28] OpenVPN Connect: iOS installation guide</div><div class="url">https://openvpn.net/connect-docs/ios-installation-guide.html</div></div>
+<div class="ref"><div class="rt">[29] OpenVPN Connect: Transferring .ovpn profiles to iOS(unified format、256 KB 未満)</div><div class="url">https://openvpn.net/connect-docs/help-transferring-ovpn-ios.html</div></div>
+<div class="ref"><div class="rt">[30] OpenVPN Connect: DNS servers mobile behavior(iOS の DNS 挙動)</div><div class="url">https://openvpn.net/connect-docs/dns-servers-mobile-behavior.html</div></div>
+<div class="ref"><div class="rt">[31] OpenVPN Connect: iOS global configuration file support(MDM 配布)</div><div class="url">https://openvpn.net/connect-docs/ios-global-configuration-file-support.html</div></div>
+<div class="ref"><div class="rt">[32] Apple Developer: NETunnelProviderManager(企業 VPN 構成は同時に 1 つ)</div><div class="url">https://developer.apple.com/documentation/networkextension/netunnelprovidermanager</div></div>
+<div class="ref"><div class="rt">[33] Apple Developer Forums: Multiple simultaneous VPN tunnels in iOS(Apple エンジニア回答)</div><div class="url">https://developer.apple.com/forums/thread/675507</div></div>
+<div class="ref"><div class="rt">[34] Apple Platform Deployment: VPN device management settings overview</div><div class="url">https://support.apple.com/guide/deployment/vpn-overview-dep2d2adb35d/web</div></div>
+<h2>料金</h2>
+<div class="ref"><div class="rt">[35] AWS VPN Pricing(Client VPN の計算例は米国東部の $0.10/時)</div><div class="url">https://aws.amazon.com/vpn/pricing/</div></div>
+<div class="ref"><div class="rt">[36] Amazon VPC Pricing(パブリック IPv4 $0.005/時)</div><div class="url">https://aws.amazon.com/vpc/pricing/</div></div>
+<div class="ref"><div class="rt">[37] AWS Price List: AmazonVPC ap-northeast-1(関連付け $0.15/時、接続 $0.05/時)</div><div class="url">https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/current/ap-northeast-1/index.csv</div></div>
+<div class="ref"><div class="rt">[38] AWS Price List: AWSDataTransfer ap-northeast-1(OUT $0.114/GB、IN $0)</div><div class="url">https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/ap-northeast-1/index.csv</div></div>
+<div class="ref"><div class="rt">[39] AWS Price List: AmazonCloudWatch ap-northeast-1(Logs $0.76/GB、$0.033/GB-月)</div><div class="url">https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/current/ap-northeast-1/index.csv</div></div>
+<div class="ref"><div class="rt">[40] AWS Price List: AWSDirectoryService ap-northeast-1(AD Connector Small $0.08/時)</div><div class="url">https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDirectoryService/current/ap-northeast-1/index.csv</div></div>
+<div class="ref"><div class="rt">[41] Amazon Route 53 Pricing(Resolver endpoint $0.125/ENI/時、PHZ 照会無料)</div><div class="url">https://aws.amazon.com/route53/pricing/</div></div>
+<div class="keep"><div class="ref"><div class="rt">[42] AWS Certificate Manager Pricing(統合サービス向け証明書は無料、インポートの料金項目なし)</div><div class="url">https://aws.amazon.com/certificate-manager/pricing/</div></div>
+<p class="small" style="margin-top:14pt">本書は 2026 年 10 月 21 日時点の公式資料を根拠に作成。「想定」の数値(VPC CIDR、クライアント CIDR、利用人数・時間)は仮置きで、実環境に合わせて差し替える。Apple 公式資料は「iOS」と記載し「iPadOS」を明示していないため、iPad での最終確認は実機で行う。</p></div>
+</div>
+
+</body>
+</html>
